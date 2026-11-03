@@ -1,0 +1,117 @@
+export type UserCategory = 'pribadi' | 'umkm' | 'perusahaan' | 'yayasan' | 'khusus';
+
+export type BusinessType = 'dagang' | 'manufaktur' | 'jasa';
+
+export type BusinessClassification = 'dagang_murni' | 'semi_manufaktur';
+
+export type OrganizationType = 'sosial' | 'kemasyarakatan' | 'pendidikan' | 'lainnya';
+
+export type PlatformType = 'android-offline' | 'desktop-offline' | 'website' | 'offline-online';
+
+export type AppStatus = 'draft' | 'published';
+
+export interface ApplicationCategory {
+  id: string;
+  name: string;
+  slug: UserCategory;
+  description: string;
+  sort_order: number;
+}
+
+export interface ApplicationPlatform {
+  id: string;
+  name: string;
+  slug: PlatformType;
+  description: string;
+  sort_order: number;
+}
+
+export interface ApplicationVersion {
+  id: string;
+  application_id: string;
+  version_number: string;
+  file_name: string;
+  file_key: string;
+  file_size: number; // bytes
+  sha256_hash: string;
+  download_url?: string;
+  release_notes?: string;
+  is_latest: boolean | number;
+  is_active: boolean | number;
+  created_at: string;
+}
+
+export interface Application {
+  id: string;
+  name: string;
+  slug: string;
+  short_description: string;
+  full_description: string;
+  icon_url?: string;
+  category_id: string;
+  category_slug?: UserCategory;
+  category_name?: string;
+  business_type?: BusinessType | null;
+  business_classification?: BusinessClassification | null;
+  organization_type?: OrganizationType | null;
+  platform_id: string;
+  platform_slug?: PlatformType;
+  platform_name?: string;
+  is_offline: boolean | number;
+  is_online: boolean | number;
+  system_requirements?: string;
+  status: AppStatus;
+  featured?: boolean | number;
+  sort_order?: number;
+  created_at: string;
+  updated_at: string;
+  latest_version?: ApplicationVersion;
+  versions?: ApplicationVersion[];
+  download_count?: number;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: 'unread' | 'read' | 'replied';
+  created_at: string;
+}
+
+export interface AdminUser {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  last_login_at?: string;
+}
+
+export interface SiteSettings {
+  site_name: string;
+  site_tagline: string;
+  contact_email: string;
+  contact_phone: string;
+  contact_address: string;
+  max_upload_size_mb: string;
+}
+
+export interface WizardSelection {
+  step: 1 | 2 | 3 | 4 | 5;
+  category: UserCategory | null;
+  businessType: BusinessType | null;
+  businessClassification: BusinessClassification | null;
+  organizationType: OrganizationType | null;
+  platform: PlatformType | null;
+}
+
+export interface DashboardStats {
+  totalApps: number;
+  publishedApps: number;
+  draftApps: number;
+  totalVersions: number;
+  totalStorageBytes: number;
+  totalDownloads: number;
+  unreadMessages: number;
+}
