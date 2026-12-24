@@ -606,7 +606,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              <span>Link Website (URL)</span>
+              <span>Link Unduhan / Web (URL)</span>
             </button>
           </div>
 
@@ -648,11 +648,11 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
               ) : (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    URL Website Aplikasi
+                    URL Website atau Link Unduh APK
                   </label>
                   <input
                     type="url"
-                    placeholder="https://warung.kasara.id"
+                    placeholder="https://github.com/.../app.apk atau https://app.kasara.id"
                     value={externalUrl}
                     onChange={(e) => setExternalUrl(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
@@ -709,7 +709,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
                     ? 'Menyimpan...'
                     : releaseMode === 'file'
                     ? 'Unggah APK ke R2'
-                    : 'Simpan Link Website'}
+                    : 'Simpan Link URL'}
                 </span>
               </button>
             </div>

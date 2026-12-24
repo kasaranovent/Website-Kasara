@@ -107,13 +107,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
   };
 
   const handleDownloadClick = (version: ApplicationVersion) => {
-    const isWebRelease =
-      app?.platform_slug === 'website' ||
-      version.file_key === 'web' ||
-      version.download_url?.startsWith('http://') ||
-      version.download_url?.startsWith('https://');
+    const isWebsiteApp = app?.platform_slug === 'website';
 
-    if (isWebRelease) {
+    if (isWebsiteApp) {
       triggerActualDownload(version);
       return;
     }

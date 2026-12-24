@@ -8,10 +8,10 @@ binding = "DB"
 database_name = "mashall-plan-db"
 database_id = "ab0c3915-4b1c-4f74-a153-ae0a3375ace2"
 
-# Cloudflare R2 Bucket Binding
-[[r2_buckets]]
-binding = "APK_BUCKET"
-bucket_name = "mashall-plan-apks"
+# Cloudflare R2 Bucket Binding (aktifkan kembali setelah R2 diaktifkan di Cloudflare Dashboard)
+# [[r2_buckets]]
+# binding = "APK_BUCKET"
+# bucket_name = "mashall-plan-apks"
 
 [vars]
 ENVIRONMENT = "production"
