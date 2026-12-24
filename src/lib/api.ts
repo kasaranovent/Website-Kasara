@@ -98,14 +98,35 @@ const getLocalAdminCreds = () => {
   return { username: 'admin', email: 'admin@kasara.id', password: 'admin123' };
 };
 
-export const getStoredToken = (): string | null => localStorage.getItem(TOKEN_KEY);
-export const setStoredAuth = (token: string, user: any) => {
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+const isLocalPreviewEnvironment = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  );
 };
+
+const shouldUseLocalFallback = (err: any): boolean => {
+  if (!isLocalPreviewEnvironment()) return false;
+  const msg = String(err?.message || '');
+  return msg === 'BACKEND_UNAVAILABLE' || msg.includes('Failed to fetch');
+};
+
 export const clearStoredAuth = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+};
+export const getStoredToken = (): string | null => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token === 'demo-jwt-token-kasara' && !isLocalPreviewEnvironment()) {
+    clearStoredAuth();
+    return null;
+  }
+  return token;
+};
+export const setStoredAuth = (token: string, user: any) => {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 export const getStoredUser = () => {
   const u = localStorage.getItem(USER_KEY);
@@ -397,7 +418,10 @@ export const api = {
         body: JSON.stringify({ username, password }),
       });
     } catch (err: any) {
-      // Local fallback for quick preview if backend is not yet deployed
+      if (!shouldUseLocalFallback(err)) {
+        throw new Error(err?.message && err.message !== 'BACKEND_UNAVAILABLE' ? err.message : 'Username atau kata sandi salah.');
+      }
+      // Local fallback strictly for Vite dev preview without backend
       const creds = getLocalAdminCreds();
       const input = username.trim();
       const matchIdentity = input === creds.username || input.toLowerCase() === creds.email.toLowerCase();
@@ -428,14 +452,7 @@ export const api = {
       }
       return data;
     } catch (err: any) {
-      // If backend returned an explicit validation/auth error, propagate it
-      if (
-        err?.message &&
-        err.message !== 'BACKEND_UNAVAILABLE' &&
-        !err.message.includes('Failed to fetch') &&
-        !err.message.includes('Request failed with status 404') &&
-        !err.message.includes('JSON')
-      ) {
+      if (!shouldUseLocalFallback(err)) {
         throw err;
       }
       // Local preview fallback
@@ -486,7 +503,8 @@ export const api = {
   async getMe(): Promise<any> {
     try {
       return await this.fetchWithAuth('/api/auth/me');
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const u = getStoredUser();
       if (u) return { user: u };
       throw new Error('Not authenticated');
@@ -515,7 +533,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth(`/api/apps?${searchParams.toString()}`);
       return data.applications;
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       // Filter from local store and attach real recorded download counts
       const localDownloads = loadLocalDownloads();
       return localAppsState
@@ -546,7 +565,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth(`/api/apps/${slug}`);
       return data.application;
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const app = localAppsState.find(a => a.slug === slug || a.id === slug);
       if (!app) throw new Error('Aplikasi tidak ditemukan');
       return app;
@@ -561,6 +581,7 @@ export const api = {
         body: JSON.stringify(appData),
       });
     } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       // Local fallback create
       const newApp: Application = {
         id: `app_${Date.now()}`,
@@ -594,7 +615,8 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(appData),
       });
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const idx = localAppsState.findIndex(a => a.id === id);
       if (idx !== -1) {
         localAppsState[idx] = { ...localAppsState[idx], ...appData, updated_at: new Date().toISOString() };
@@ -608,7 +630,8 @@ export const api = {
       return await this.fetchWithAuth(`/api/apps/${id}`, {
         method: 'DELETE',
       });
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       localAppsState = localAppsState.filter(a => a.id !== id);
       return { message: 'Aplikasi berhasil dihapus' };
     }
@@ -634,7 +657,7 @@ export const api = {
       if (!res.ok) throw new Error(data.error || 'Upload gagal');
       return data;
     } catch (err: any) {
-      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+      if (!shouldUseLocalFallback(err)) {
         throw err;
       }
       // Local calculation fallback if testing in Vite dev environment
@@ -690,7 +713,7 @@ export const api = {
         body: JSON.stringify(payload),
       });
     } catch (err: any) {
-      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+      if (!shouldUseLocalFallback(err)) {
         throw err;
       }
       const newVersion: ApplicationVersion = {
@@ -732,7 +755,8 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const msgs = loadLocalContactMessages();
       msgs.unshift({
         id: `msg_${Date.now()}`,
@@ -752,7 +776,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth('/api/contact');
       return data.messages;
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       return loadLocalContactMessages();
     }
   },
@@ -764,7 +789,8 @@ export const api = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const msgs = loadLocalContactMessages().map((m) => (m.id === id ? { ...m, status } : m));
       saveLocalContactMessages(msgs);
     }
@@ -775,7 +801,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth('/api/settings');
       return { ...DEFAULT_FIXED_SETTINGS, ...data.settings };
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       return loadLocalSettings();
     }
   },
@@ -789,7 +816,8 @@ export const api = {
         body: JSON.stringify(fixedSettings),
       });
       return { message: 'Pengaturan kontak berhasil disimpan!' };
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(fixedSettings));
       return { message: 'Pengaturan kontak berhasil disimpan!' };
     }
@@ -799,7 +827,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth('/api/admin/stats');
       return data.stats;
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const total = localAppsState.length;
       const published = localAppsState.filter(a => a.status === 'published').length;
       const msgs = loadLocalContactMessages();
@@ -861,7 +890,7 @@ export const api = {
       if (!res.ok) throw new Error(data?.error || 'Gagal menyimpan data.');
       return data;
     } catch (err: any) {
-      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+      if (!shouldUseLocalFallback(err)) {
         throw err;
       }
       const list = loadLocalDownloaders();
@@ -886,7 +915,8 @@ export const api = {
     try {
       const data = await this.fetchWithAuth('/api/admin/downloaders');
       return data.downloaders || [];
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       return loadLocalDownloaders();
     }
   },
@@ -894,7 +924,8 @@ export const api = {
   async deleteDownloader(id: string): Promise<void> {
     try {
       await this.fetchWithAuth(`/api/admin/downloaders/${id}`, { method: 'DELETE' });
-    } catch {
+    } catch (err: any) {
+      if (!shouldUseLocalFallback(err)) throw err;
       const list = loadLocalDownloaders().filter((d) => d.id !== id);
       localStorage.setItem(LOCAL_DOWNLOADERS_KEY, JSON.stringify(list));
     }
