@@ -4,7 +4,11 @@ import { cors } from 'hono/cors';
 
 export interface Env {
   DB: D1Database;
-  APK_BUCKET: R2Bucket;
+  APK_BUCKET?: R2Bucket;
+  B2_KEY_ID?: string;
+  B2_APP_KEY?: string;
+  B2_BUCKET_ID?: string;
+  B2_BUCKET_NAME?: string;
   JWT_SECRET?: string;
   ENVIRONMENT?: string;
   MAX_UPLOAD_SIZE_MB?: string;
@@ -59,6 +63,122 @@ async function calculateSha256(buffer: ArrayBuffer): Promise<string> {
   const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// SHA-1 for Backblaze B2 upload verification
+async function calculateSha1(buffer: ArrayBuffer): Promise<string> {
+  const hashBuffer = await crypto.subtle.digest('SHA-1', buffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// --- BACKBLAZE B2 HELPERS ---
+
+function isB2Configured(env: Env): boolean {
+  return Boolean(env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET_ID && env.B2_BUCKET_NAME);
+}
+
+function encodeB2Path(fileKey: string): string {
+  return fileKey.split('/').map(seg => encodeURIComponent(seg)).join('/');
+}
+
+async function b2Authorize(env: Env): Promise<{
+  apiUrl: string;
+  downloadUrl: string;
+  authorizationToken: string;
+}> {
+  const basic = btoa(`${env.B2_KEY_ID}:${env.B2_APP_KEY}`);
+  const res = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
+    method: 'GET',
+    headers: { Authorization: `Basic ${basic}` },
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Backblaze B2 auth gagal (${res.status}): ${errText}`);
+  }
+  const data = await res.json<any>();
+  return {
+    apiUrl: data.apiUrl,
+    downloadUrl: data.downloadUrl,
+    authorizationToken: data.authorizationToken,
+  };
+}
+
+async function b2UploadFile(
+  env: Env,
+  fileKey: string,
+  buffer: ArrayBuffer,
+  contentType: string
+): Promise<void> {
+  const auth = await b2Authorize(env);
+  const urlRes = await fetch(`${auth.apiUrl}/b2api/v2/b2_get_upload_url`, {
+    method: 'POST',
+    headers: {
+      Authorization: auth.authorizationToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ bucketId: env.B2_BUCKET_ID }),
+  });
+  if (!urlRes.ok) {
+    const errText = await urlRes.text().catch(() => '');
+    throw new Error(`Gagal meminta upload URL B2 (${urlRes.status}): ${errText}`);
+  }
+  const uploadInfo = await urlRes.json<any>();
+  const sha1 = await calculateSha1(buffer);
+
+  const uploadRes = await fetch(uploadInfo.uploadUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: uploadInfo.authorizationToken,
+      'X-Bz-File-Name': encodeB2Path(fileKey),
+      'Content-Type': contentType,
+      'X-Bz-Content-Sha1': sha1,
+    },
+    body: buffer,
+  });
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text().catch(() => '');
+    throw new Error(`Upload ke Backblaze B2 gagal (${uploadRes.status}): ${errText}`);
+  }
+}
+
+async function b2DownloadFile(env: Env, fileKey: string): Promise<Response> {
+  const auth = await b2Authorize(env);
+  const url = `${auth.downloadUrl}/file/${encodeURIComponent(env.B2_BUCKET_NAME!)}/${encodeB2Path(fileKey)}`;
+  return fetch(url, {
+    method: 'GET',
+    headers: { Authorization: auth.authorizationToken },
+  });
+}
+
+async function b2DeleteFileByName(env: Env, fileKey: string): Promise<void> {
+  const auth = await b2Authorize(env);
+  const listRes = await fetch(`${auth.apiUrl}/b2api/v2/b2_list_file_versions`, {
+    method: 'POST',
+    headers: {
+      Authorization: auth.authorizationToken,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      bucketId: env.B2_BUCKET_ID,
+      startFileName: fileKey,
+      prefix: fileKey,
+      maxFileCount: 10,
+    }),
+  });
+  if (!listRes.ok) return;
+  const listData = await listRes.json<any>();
+  const files = (listData.files || []).filter((f: any) => f.fileName === fileKey);
+  for (const f of files) {
+    await fetch(`${auth.apiUrl}/b2api/v2/b2_delete_file_version`, {
+      method: 'POST',
+      headers: {
+        Authorization: auth.authorizationToken,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ fileName: f.fileName, fileId: f.fileId }),
+    });
+  }
 }
 
 // Password hashing with salt (PBKDF2)
@@ -688,9 +808,10 @@ app.post('/apps/:id/versions', requireAdmin, async (c) => {
     });
   }
 
-  // Branch B: File Upload (.apk / .zip / .exe) to R2
-  if (!bucket) {
-    return c.json({ error: 'R2 Bucket tidak terhubung' }, 500);
+  // Branch B: File Upload (.apk / .zip / .exe) to R2 or Backblaze B2
+  const useB2 = !bucket && isB2Configured(c.env);
+  if (!bucket && !useB2) {
+    return c.json({ error: 'Penyimpanan file (R2 / Backblaze B2) belum terhubung.' }, 500);
   }
 
   // Parse multipart form
@@ -740,18 +861,28 @@ app.post('/apps/:id/versions', requireAdmin, async (c) => {
   const safeFileName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_');
   const fileKey = `apks/${app.slug}/${versionId}_${safeFileName}`;
 
-  // Upload to R2 Bucket
-  await bucket.put(fileKey, arrayBuffer, {
-    httpMetadata: {
-      contentType: ext === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream',
-      contentDisposition: `attachment; filename="${safeFileName}"`,
-    },
-    customMetadata: {
-      sha256: sha256,
-      version: versionNumber,
-      appId: appId,
-    },
-  });
+  const contentTypeHeader = ext === 'apk' ? 'application/vnd.android.package-archive' : 'application/octet-stream';
+
+  // Upload to R2 Bucket or Backblaze B2 Private Bucket
+  if (bucket) {
+    await bucket.put(fileKey, arrayBuffer, {
+      httpMetadata: {
+        contentType: contentTypeHeader,
+        contentDisposition: `attachment; filename="${safeFileName}"`,
+      },
+      customMetadata: {
+        sha256: sha256,
+        version: versionNumber,
+        appId: appId,
+      },
+    });
+  } else {
+    try {
+      await b2UploadFile(c.env, fileKey, arrayBuffer, contentTypeHeader);
+    } catch (err: any) {
+      return c.json({ error: err?.message || 'Gagal mengunggah file ke Backblaze B2.' }, 502);
+    }
+  }
 
   // If marked as latest, unmark other versions for this app
   if (isLatest) {
@@ -773,7 +904,9 @@ app.post('/apps/:id/versions', requireAdmin, async (c) => {
   ).run();
 
   return c.json({
-    message: 'File APK berhasil diunggah ke Cloudflare R2 dan metadata tersimpan di D1.',
+    message: bucket
+      ? 'File APK berhasil diunggah ke Cloudflare R2 dan metadata tersimpan di D1.'
+      : 'File APK berhasil diunggah ke Backblaze B2 dan metadata tersimpan di D1.',
     version: {
       id: versionId,
       version_number: versionNumber,
@@ -830,11 +963,19 @@ app.delete('/apps/:id/versions/:versionId', requireAdmin, async (c) => {
     return c.json({ error: 'Versi tidak ditemukan' }, 404);
   }
 
-  if (bucket && version.file_key) {
-    try {
-      await bucket.delete(version.file_key);
-    } catch (e) {
-      console.error('Failed to delete file from R2:', e);
+  if (version.file_key && version.file_key !== 'web') {
+    if (bucket) {
+      try {
+        await bucket.delete(version.file_key);
+      } catch (e) {
+        console.error('Failed to delete file from R2:', e);
+      }
+    } else if (isB2Configured(c.env)) {
+      try {
+        await b2DeleteFileByName(c.env, version.file_key);
+      } catch (e) {
+        console.error('Failed to delete file from Backblaze B2:', e);
+      }
     }
   }
 
@@ -845,11 +986,12 @@ app.delete('/apps/:id/versions/:versionId', requireAdmin, async (c) => {
 
 // --- DOWNLOAD DELIVERY & LOGGING ---
 
-// Stream file from Cloudflare R2
+// Stream file from Cloudflare R2 or Backblaze B2
 app.get('/download/:slug/:versionId', async (c) => {
   const db = c.env.DB;
   const bucket = c.env.APK_BUCKET;
-  if (!db || !bucket) {
+  const useB2 = !bucket && isB2Configured(c.env);
+  if (!db || (!bucket && !useB2)) {
     return c.text('Penyimpanan file belum terhubung.', 500);
   }
 
@@ -868,32 +1010,56 @@ app.get('/download/:slug/:versionId', async (c) => {
     return c.text('Versi aplikasi tidak ditemukan atau telah dinonaktifkan.', 404);
   }
 
-  const object = await bucket.get(version.file_key);
-  if (!object) {
-    return c.text('File fisik tidak ditemukan di Cloudflare R2 storage.', 404);
+  // Record download log
+  const recordDownload = async () => {
+    try {
+      const ip = c.req.header('CF-Connecting-IP') || '127.0.0.1';
+      const ua = c.req.header('User-Agent') || 'Unknown';
+      const logId = generateId('dl');
+      await db.prepare(`
+        INSERT INTO download_logs (id, application_id, version_id, ip_hash, user_agent)
+        VALUES (?, ?, ?, ?, ?)
+      `).bind(logId, app.id, version.id, ip, ua).run();
+    } catch (err) {
+      console.error('Failed to log download:', err);
+    }
+  };
+
+  if (bucket) {
+    const object = await bucket.get(version.file_key);
+    if (!object) {
+      return c.text('File fisik tidak ditemukan di penyimpanan.', 404);
+    }
+    await recordDownload();
+
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set('etag', object.httpEtag);
+    headers.set('Content-Disposition', `attachment; filename="${version.file_name}"`);
+    headers.set('Content-Type', 'application/vnd.android.package-archive');
+    if (version.sha256_hash) headers.set('X-File-SHA256', version.sha256_hash);
+
+    return new Response(object.body as any, { headers });
   }
 
-  // Record download log asynchronously
-  try {
-    const ip = c.req.header('CF-Connecting-IP') || '127.0.0.1';
-    const ua = c.req.header('User-Agent') || 'Unknown';
-    const logId = generateId('dl');
-    await db.prepare(`
-      INSERT INTO download_logs (id, application_id, version_id, ip_hash, user_agent)
-      VALUES (?, ?, ?, ?, ?)
-    `).bind(logId, app.id, version.id, ip, ua).run();
-  } catch (err) {
-    console.error('Failed to log download:', err);
+  // Stream from Backblaze B2 Private Bucket
+  const b2Res = await b2DownloadFile(c.env, version.file_key);
+  if (!b2Res.ok) {
+    return c.text('File fisik tidak ditemukan di Backblaze B2.', b2Res.status === 404 ? 404 : 502);
   }
+  await recordDownload();
 
   const headers = new Headers();
-  object.writeHttpMetadata(headers);
-  headers.set('etag', object.httpEtag);
+  const contentLength = b2Res.headers.get('content-length');
+  if (contentLength) headers.set('Content-Length', contentLength);
   headers.set('Content-Disposition', `attachment; filename="${version.file_name}"`);
-  headers.set('Content-Type', 'application/vnd.android.package-archive');
-  headers.set('X-File-SHA256', version.sha256_hash);
+  headers.set(
+    'Content-Type',
+    version.file_name?.endsWith('.apk') ? 'application/vnd.android.package-archive' : 'application/octet-stream'
+  );
+  if (version.sha256_hash) headers.set('X-File-SHA256', version.sha256_hash);
 
-  return new Response(object.body as any, { headers });
+  return new Response(b2Res.body, { headers });
 });
 
 // --- CONTACT & MESSAGES ---

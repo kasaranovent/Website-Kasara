@@ -279,7 +279,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       data.append('is_latest', isLatestVersion ? '1' : '0');
 
       const res = await api.uploadApkVersion(targetAppId, data);
-      setUploadSuccess(res.message || 'File APK berhasil diunggah ke Cloudflare R2.');
+      setUploadSuccess(res.message || 'File APK berhasil diunggah.');
       setCalculatedSha(res.version?.sha256_hash || null);
 
       // Reset file input
@@ -291,7 +291,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       const refreshed = await api.getApplicationBySlug(targetAppId);
       setExistingApp(refreshed);
     } catch (err: any) {
-      setUploadError(err.message || 'Gagal mengunggah file ke Cloudflare R2.');
+      setUploadError(err.message || 'Gagal mengunggah file.');
     } finally {
       setUploadProgress(false);
     }
@@ -708,7 +708,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
                   {uploadProgress
                     ? 'Menyimpan...'
                     : releaseMode === 'file'
-                    ? 'Unggah APK ke R2'
+                    ? 'Unggah Berkas APK'
                     : 'Simpan Link URL'}
                 </span>
               </button>
