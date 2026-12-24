@@ -56,3 +56,4 @@ Keamanan sistem dan perlindungan integritas file merupakan prioritas utama dalam
   - `X-Frame-Options: DENY` (mencegah serangan Clickjacking dalam iframe)
   - `Referrer-Policy: strict-origin-when-cross-origin` (melindungi privasi URL)
 - **Konfirmasi Modal Tindakan Kritis:** Penghapusan aplikasi atau versi lama mewajibkan konfirmasi eksplisit dari admin untuk mencegah kehilangan data akibat ketidaksengajaan klik.
+

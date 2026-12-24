@@ -1,17 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  ArrowRight, 
-  Sparkles, 
-  CheckCircle2, 
-  ShieldCheck, 
-  WifiOff, 
-  Layers, 
-  TrendingUp, 
-  Building2, 
-  UserCheck, 
-  HeartHandshake,
-  Download,
-  Smartphone,
+import {
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  WifiOff,
+  Layers,
+  TrendingUp,
   ChevronRight
 } from 'lucide-react';
 import { Application } from '../types';
@@ -46,12 +40,6 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
       <section className="relative overflow-hidden pt-12 md:pt-20 pb-16 bg-gradient-to-b from-brand-50/60 via-white to-slate-50 border-b border-slate-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-6">
-            {/* Pill tag */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-100/80 border border-brand-200 text-brand-800 text-xs font-semibold shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-              <span>Platform Kurasi & Distribusi Aplikasi Finansial</span>
-            </div>
-
             {/* Main Heading */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
               Bantu Usaha & Organisasi Keluar dari <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Kendala Finansial</span>
@@ -59,8 +47,8 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
 
             {/* Subheading */}
             <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
-              Terinspirasi dari gagasan rekonstruksi Marshall Plan. Kami menyediakan katalog aplikasi 
-              keuangan tepat guna untuk pribadi, UMKM, toko kelontong, kuliner, hingga yayasan sosial.
+              <strong>Kasara</strong> menyediakan katalog aplikasi keuangan tepat guna dan panduan pemilihan
+              terarah untuk pribadi, UMKM, toko kelontong, kuliner, hingga yayasan sosial.
             </p>
 
             {/* CTA Buttons */}
@@ -69,7 +57,7 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 onClick={() => navigate('/wizard')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl text-base font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-lg shadow-brand-600/30 hover:shadow-xl transition-all active:scale-98"
               >
-                <span>Buat Aplikasi Keuangan</span>
+                <span>Pilih Aplikasi Keuangan</span>
                 <ArrowRight className="w-5 h-5" />
               </button>
 
@@ -101,13 +89,12 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
         </div>
       </section>
 
-      {/* Bagaimana Mashall Plan Bekerja */}
+      {/* Bagaimana Kasara Bekerja */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-xs uppercase font-bold tracking-widest text-brand-600 mb-2">Alur Mudah</h2>
-          <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">Bagaimana Platform Bekerja</h3>
+          <h3 className="text-3xl font-extrabold text-slate-900 tracking-tight">Cara Mendapatkan Aplikasi di Kasara</h3>
           <p className="mt-3 text-slate-600">
-            Dapatkan aplikasi yang sesuai hanya dalam tiga langkah sederhana tanpa spekulasi software yang salah.
+            Temukan aplikasi yang sesuai dengan kebutuhan Anda melalui tiga langkah mudah.
           </p>
         </div>
 
@@ -116,9 +103,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
             <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg mb-6 border border-brand-100">
               01
             </div>
-            <h4 className="text-xl font-bold text-slate-900 mb-3">Tentukan Kebutuhan</h4>
+            <h4 className="text-xl font-bold text-slate-900 mb-3">Pilih Kebutuhan Anda</h4>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Gunakan wizard pemilihan untuk menentukan apakah Anda entitas pribadi, UMKM toko retail, usaha kuliner semi-manufaktur, atau yayasan non-profit.
+              Pilih jenis pengelolaan keuangan yang sesuai dengan kebutuhan Anda, mulai dari keuangan pribadi, toko, usaha kuliner, hingga yayasan dan organisasi.
             </p>
           </div>
 
@@ -126,9 +113,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
             <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg mb-6 border border-indigo-100">
               02
             </div>
-            <h4 className="text-xl font-bold text-slate-900 mb-3">Pilih Platform Target</h4>
+            <h4 className="text-xl font-bold text-slate-900 mb-3">Pilih Jenis Aplikasi</h4>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Tentukan apakah Anda butuh aplikasi Android (.APK) yang mandiri offline, desktop Windows untuk kasir meja, atau web berbasis cloud.
+              Tentukan aplikasi yang ingin digunakan, baik melalui Android, komputer, maupun website. Pilih aplikasi yang dapat digunakan secara online atau tanpa internet.
             </p>
           </div>
 
@@ -136,9 +123,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
             <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg mb-6 border border-emerald-100">
               03
             </div>
-            <h4 className="text-xl font-bold text-slate-900 mb-3">Unduh & Mulai Kelola</h4>
+            <h4 className="text-xl font-bold text-slate-900 mb-3">Unduh & Gunakan Aplikasi</h4>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Dapatkan paket instalasi lengkap beserta catatan rilis dan verifikasi checksum SHA-256 untuk memastikan keutuhan file.
+              Unduh atau akses aplikasi pilihan Anda. Ikuti petunjuk penggunaan dan mulai kelola keuangan dengan lebih mudah.
             </p>
           </div>
         </div>
@@ -151,17 +138,17 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
             <div className="lg:col-span-5 space-y-6">
               <span className="text-xs uppercase font-bold tracking-widest text-brand-400">Keunggulan Utama</span>
               <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-snug">
-                Didesain Spesifik untuk Menjawab Kendala Riil di Lapangan
+                Urusan Keuangan Lebih Mudah, Sesuai Kebutuhan Anda
               </h3>
               <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-                Banyak pelaku UMKM dan organisasi kesulitan keuangan bukan karena ketiadaan pendapatan, melainkan karena pembukuan yang kabur, sistem yang terlalu mahal, atau aplikasi yang mensyaratkan koneksi internet konstan.
+                Setiap orang dan organisasi memiliki kebutuhan keuangan yang berbeda. Kasara membantu Anda mendapatkan aplikasi keuangan yang sesuai, sehingga pencatatan, pengelolaan, dan penyusunan laporan menjadi lebih mudah.
               </p>
               <div className="pt-2">
                 <button
                   onClick={() => navigate('/tentang')}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-brand-400 hover:text-brand-300"
                 >
-                  <span>Pelajari Filosofi Mashall Plan</span>
+                  <span>Pelajari Filosofi Kasara</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -172,9 +159,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 <div className="p-3 bg-brand-500/10 rounded-xl text-brand-400 w-fit mb-4">
                   <WifiOff className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-lg text-white mb-2">Mandiri Tanpa Internet</h4>
+                <h4 className="font-bold text-lg text-white mb-2">Bisa Digunakan Tanpa Internet</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Aplikasi offline menyimpan seluruh catatan kasir dan pembukuan di memori perangkat lokal. Usaha tetap lancar tanpa biaya kuota.
+                  Catat dan kelola keuangan kapan saja, bahkan tanpa koneksi internet.
                 </p>
               </div>
 
@@ -182,9 +169,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400 w-fit mb-4">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-lg text-white mb-2">Keamanan & Integritas</h4>
+                <h4 className="font-bold text-lg text-white mb-2">Aplikasi Terverifikasi</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Setiap APK yang diunggah diverifikasi tanda tangan checksum SHA-256 untuk menjamin integritas paket aplikasi tanpa rekayasa.
+                  File aplikasi diperiksa untuk membantu memastikan keaslian dan keamanannya.
                 </p>
               </div>
 
@@ -192,9 +179,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 <div className="p-3 bg-amber-500/10 rounded-xl text-amber-400 w-fit mb-4">
                   <TrendingUp className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-lg text-white mb-2">Kalkulasi HPP & Arus Kas</h4>
+                <h4 className="font-bold text-lg text-white mb-2">Perhitungan Lebih Mudah</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Dari kalkulasi resep kuliner semi-manufaktur hingga pemisahan dana donasi yayasan, logika akuntansi disesuaikan secara presisi.
+                  Bantu menghitung biaya, mencatat transaksi, dan memantau arus kas.
                 </p>
               </div>
 
@@ -202,9 +189,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 <div className="p-3 bg-purple-500/10 rounded-xl text-purple-400 w-fit mb-4">
                   <Layers className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-lg text-white mb-2">Cloudflare Infrastructure</h4>
+                <h4 className="font-bold text-lg text-white mb-2">Unduh Aplikasi dengan Mudah</h4>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Didukung penyimpanan Cloudflare R2 yang cepat dan handal dengan latensi global terendah untuk kecepatan unduhan maksimal.
+                  Aplikasi tersedia melalui penyimpanan digital yang mendukung proses pengunduhan.
                 </p>
               </div>
             </div>
@@ -250,35 +237,7 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
           </div>
         )}
       </section>
-
-      {/* CTA Box */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-700 p-8 sm:p-14 text-white overflow-hidden shadow-2xl">
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Belum Menemukan Aplikasi yang Tepat?
-            </h3>
-            <p className="text-brand-100 text-sm sm:text-base leading-relaxed">
-              Mulai wizard pemilihan bertahap kami sekarang. Kami akan mencocokkan arsitektur aplikasi sesuai bentuk badan usaha, alur stok, dan platform yang Anda butuhkan.
-            </p>
-            <div className="pt-4 flex flex-wrap gap-4">
-              <button
-                onClick={() => navigate('/wizard')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-slate-900 bg-white hover:bg-slate-100 shadow-md transition-all active:scale-95"
-              >
-                <span>Mulai Buat / Pilih Aplikasi</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => navigate('/kontak')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-brand-800/60 hover:bg-brand-800/80 border border-brand-400/30 transition-all"
-              >
-                <span>Konsultasi Khusus</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
+

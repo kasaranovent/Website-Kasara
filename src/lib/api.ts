@@ -1,7 +1,102 @@
-import { Application, ApplicationVersion, ContactMessage, DashboardStats, SiteSettings } from '../types';
+import {
+  AppDownloader,
+  Application,
+  ApplicationVersion,
+  ContactMessage,
+  DashboardStats,
+  SiteSettings,
+} from '../types';
 
 const TOKEN_KEY = 'mp_admin_token';
 const USER_KEY = 'mp_admin_user';
+const LOCAL_ADMIN_CREDS_KEY = 'kasara_local_admin_creds';
+const LOCAL_DOWNLOADS_DB_KEY = 'kasara_local_downloads_db';
+const LOCAL_DOWNLOADERS_KEY = 'kasara_local_downloaders';
+const LAST_DOWNLOADER_KEY = 'kasara_last_downloader';
+const LOCAL_CONTACT_MESSAGES_KEY = 'kasara_local_contact_messages';
+const LOCAL_SETTINGS_KEY = 'kasara_local_settings';
+
+const loadLocalDownloaders = (): AppDownloader[] => {
+  try {
+    const raw = localStorage.getItem(LOCAL_DOWNLOADERS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* ignore */ }
+  return [];
+};
+
+export const getLastDownloaderProfile = (): {
+  full_name: string;
+  whatsapp: string;
+  city: string;
+  email: string;
+} | null => {
+  try {
+    const raw = localStorage.getItem(LAST_DOWNLOADER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveLastDownloaderProfile = (profile: {
+  full_name: string;
+  whatsapp: string;
+  city: string;
+  email: string;
+}) => {
+  try {
+    localStorage.setItem(LAST_DOWNLOADER_KEY, JSON.stringify(profile));
+  } catch { /* ignore */ }
+};
+
+const loadLocalDownloads = (): Array<{ app_slug: string }> => {
+  try {
+    const raw = localStorage.getItem(LOCAL_DOWNLOADS_DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* ignore */ }
+  return [];
+};
+
+const loadLocalContactMessages = (): ContactMessage[] => {
+  try {
+    const raw = localStorage.getItem(LOCAL_CONTACT_MESSAGES_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* ignore */ }
+  return [];
+};
+
+const saveLocalContactMessages = (msgs: ContactMessage[]) => {
+  try {
+    localStorage.setItem(LOCAL_CONTACT_MESSAGES_KEY, JSON.stringify(msgs));
+  } catch { /* ignore */ }
+};
+
+const DEFAULT_FIXED_SETTINGS: SiteSettings = {
+  site_name: 'Kasara',
+  site_tagline: 'Arah Tepat untuk Kemandirian Keuangan Anda',
+  contact_email: 'kasara.novent@gmail.com',
+  contact_phone: '082311526160',
+  contact_address: 'Indonesia',
+  max_upload_size_mb: '50',
+};
+
+const loadLocalSettings = (): SiteSettings => {
+  try {
+    const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
+    if (raw) return { ...DEFAULT_FIXED_SETTINGS, ...JSON.parse(raw), site_name: 'Kasara' };
+  } catch { /* ignore */ }
+  return { ...DEFAULT_FIXED_SETTINGS };
+};
+
+const getLocalAdminCreds = () => {
+  try {
+    const raw = localStorage.getItem(LOCAL_ADMIN_CREDS_KEY);
+    if (raw) return JSON.parse(raw) as { username: string; email: string; password: string };
+  } catch {
+    // ignore parse error
+  }
+  return { username: 'admin', email: 'admin@kasara.id', password: 'admin123' };
+};
 
 export const getStoredToken = (): string | null => localStorage.getItem(TOKEN_KEY);
 export const setStoredAuth = (token: string, user: any) => {
@@ -21,10 +116,10 @@ export const getStoredUser = () => {
 const DEMO_APPS: Application[] = [
   {
     id: 'app_retail_01',
-    name: 'Mashall Kasir Retail & Kelontong',
-    slug: 'mashall-kasir-retail',
+    name: 'Kasara Kasir Retail & Kelontong',
+    slug: 'kasara-kasir-retail',
     short_description: 'Aplikasi kasir kas offline untuk toko kelontong, minimarket, toko pakaian, dan penjualan eceran.',
-    full_description: 'Mashall Kasir Retail dirancang khusus untuk pemilik usaha dagang murni seperti warung kelontong, toko busana, toko ATK, dan minimarket retail. Bekerja 100% secara offline tanpa perlu kuota internet. Dilengkapi dengan cetak struk bluetooth, pemindai barcode kamera, manajemen stok barang, piutang pelanggan, dan laporan laba rugi otomatis per hari.',
+    full_description: 'Kasara Kasir Retail dirancang khusus untuk pemilik usaha dagang murni seperti warung kelontong, toko busana, toko ATK, dan minimarket retail. Bekerja 100% secara offline tanpa perlu kuota internet. Dilengkapi dengan cetak struk bluetooth, pemindai barcode kamera, manajemen stok barang, piutang pelanggan, dan laporan laba rugi otomatis per hari.',
     icon_url: '',
     category_id: 'cat_umkm',
     category_slug: 'umkm',
@@ -46,23 +141,23 @@ const DEMO_APPS: Application[] = [
       id: 'ver_retail_1',
       application_id: 'app_retail_01',
       version_number: '1.2.0',
-      file_name: 'mashall-retail-v1.2.0.apk',
-      file_key: 'apks/mashall-kasir-retail/ver_retail_1.apk',
+      file_name: 'kasara-retail-v1.2.0.apk',
+      file_key: 'apks/kasara-kasir-retail/ver_retail_1.apk',
       file_size: 14200000,
       sha256_hash: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-      download_url: '/api/download/mashall-kasir-retail/ver_retail_1',
+      download_url: '/api/download/kasara-kasir-retail/ver_retail_1',
       release_notes: 'Peningkatan kecepatan pemindaian barcode & laporan ekspor PDF.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-01 10:00:00',
     },
     versions: [],
-    download_count: 142,
+    download_count: 0,
   },
   {
     id: 'app_kuliner_02',
-    name: 'Mashall Kuliner & Semi-Manufaktur',
-    slug: 'mashall-kuliner-manufaktur',
+    name: 'Kasara Kuliner & Semi-Manufaktur',
+    slug: 'kasara-kuliner-manufaktur',
     short_description: 'Sistem pencatatan produksi dan kasir untuk penjual nasi goreng, cafe kuliner, warung makan, dan bakery.',
     full_description: 'Dirancang bagi usahawan yang memproduksi makanan/minuman sendiri sekaligus menjualnya langsung ke konsumen. Fitur mencakup kartu resep (Bill of Materials), kalkulasi HPP porsi otomatis, pelacak bahan baku habis, kasir pesanan meja / takeaway, dan rekonsiliasi kas harian.',
     icon_url: '',
@@ -86,23 +181,23 @@ const DEMO_APPS: Application[] = [
       id: 'ver_kuliner_1',
       application_id: 'app_kuliner_02',
       version_number: '1.0.4',
-      file_name: 'mashall-kuliner-v1.0.4.apk',
-      file_key: 'apks/mashall-kuliner-manufaktur/ver_kuliner_1.apk',
+      file_name: 'kasara-kuliner-v1.0.4.apk',
+      file_key: 'apks/kasara-kuliner-manufaktur/ver_kuliner_1.apk',
       file_size: 16800000,
       sha256_hash: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
-      download_url: '/api/download/mashall-kuliner-manufaktur/ver_kuliner_1',
+      download_url: '/api/download/kasara-kuliner-manufaktur/ver_kuliner_1',
       release_notes: 'Rilis perdana modul kalkulator HPP bahan resep masakan.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-02 11:00:00',
     },
     versions: [],
-    download_count: 89,
+    download_count: 0,
   },
   {
     id: 'app_pribadi_03',
-    name: 'Mashall Personal Finance Pocket',
-    slug: 'mashall-personal-pocket',
+    name: 'Kasara Personal Finance Pocket',
+    slug: 'kasara-personal-pocket',
     short_description: 'Buku kas pribadi, pelacak anggaran amplop digital, pencatatan utang-piutang harian, dan tabungan impian.',
     full_description: 'Aplikasi pembukuan keuangan pribadi yang ringan, privat, dan bebas iklan. Seluruh data keuangan tersimpan aman di memori perangkat pengguna tanpa dikirim ke server pihak ketiga. Menyediakan visualisasi arus kas bulanan, pengingat tagihan berkala, dan evaluasi pengeluaran bocor halus.',
     icon_url: '',
@@ -126,23 +221,23 @@ const DEMO_APPS: Application[] = [
       id: 'ver_pribadi_1',
       application_id: 'app_pribadi_03',
       version_number: '2.1.0',
-      file_name: 'mashall-personal-v2.1.0.apk',
-      file_key: 'apks/mashall-personal-pocket/ver_pribadi_1.apk',
+      file_name: 'kasara-personal-v2.1.0.apk',
+      file_key: 'apks/kasara-personal-pocket/ver_pribadi_1.apk',
       file_size: 9400000,
       sha256_hash: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
-      download_url: '/api/download/mashall-personal-pocket/ver_pribadi_1',
+      download_url: '/api/download/kasara-personal-pocket/ver_pribadi_1',
       release_notes: 'Penyegaran antarmuka dan penambahan fitur backup file JSON.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-02 14:00:00',
     },
     versions: [],
-    download_count: 310,
+    download_count: 0,
   },
   {
     id: 'app_yayasan_04',
-    name: 'Mashall Yayasan & Amanah Sosial',
-    slug: 'mashall-yayasan-sosial',
+    name: 'Kasara Yayasan & Amanah Sosial',
+    slug: 'kasara-yayasan-sosial',
     short_description: 'Sistem tata kelola kas yayasan, transparansi donasi program, laporan pertanggungjawaban (LPJ), dan audit kas.',
     full_description: 'Dirancang untuk memfasilitasi transparansi dan akuntabilitas lembaga nirlaba, panti asuhan, lembaga donasi keagamaan, dan yayasan sosial. Memisahkan buku kas dana terikat vs dana tidak terikat secara otomatis, serta mencetak laporan pertanggungjawaban program dalam hitungan detik.',
     icon_url: '',
@@ -167,23 +262,23 @@ const DEMO_APPS: Application[] = [
       id: 'ver_yayasan_1',
       application_id: 'app_yayasan_04',
       version_number: '1.1.2',
-      file_name: 'mashall-yayasan-v1.1.2.apk',
-      file_key: 'apks/mashall-yayasan-sosial/ver_yayasan_1.apk',
+      file_name: 'kasara-yayasan-v1.1.2.apk',
+      file_key: 'apks/kasara-yayasan-sosial/ver_yayasan_1.apk',
       file_size: 18200000,
       sha256_hash: 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',
-      download_url: '/api/download/mashall-yayasan-sosial/ver_yayasan_1',
+      download_url: '/api/download/kasara-yayasan-sosial/ver_yayasan_1',
       release_notes: 'Penambahan format rekap donatur rutin dan nomor kuitansi digital.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-02 16:00:00',
     },
     versions: [],
-    download_count: 67,
+    download_count: 0,
   },
   {
     id: 'app_manufaktur_05',
-    name: 'Mashall Factory & Batch ERP',
-    slug: 'mashall-factory-erp',
+    name: 'Kasara Factory & Batch ERP',
+    slug: 'kasara-factory-erp',
     short_description: 'Aplikasi desktop akuntansi manufaktur, alur bahan baku, pencatatan WIP, dan kalkulasi biaya overhead pabrik.',
     full_description: 'Solusi desktop offline untuk pabrikasi skala kecil dan menengah yang membutuhkan pencatatan bertahap mulai dari pembelian bahan mentah, Work in Progress (WIP), hingga produk jadi siap distribusi. Bekerja tanpa ketergantungan internet untuk workstation produksi.',
     icon_url: '',
@@ -207,23 +302,23 @@ const DEMO_APPS: Application[] = [
       id: 'ver_manufaktur_1',
       application_id: 'app_manufaktur_05',
       version_number: '1.0.0',
-      file_name: 'mashall-factory-setup.exe',
-      file_key: 'apks/mashall-factory-erp/ver_manufaktur_1.exe',
+      file_name: 'kasara-factory-setup.exe',
+      file_key: 'apks/kasara-factory-erp/ver_manufaktur_1.exe',
       file_size: 42500000,
       sha256_hash: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
-      download_url: '/api/download/mashall-factory-erp/ver_manufaktur_1',
+      download_url: '/api/download/kasara-factory-erp/ver_manufaktur_1',
       release_notes: 'Rilis versi pertama installer desktop Windows.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-03 09:00:00',
     },
     versions: [],
-    download_count: 45,
+    download_count: 0,
   },
   {
     id: 'app_jasa_06',
-    name: 'Mashall Jasa & Invoice Cloud',
-    slug: 'mashall-jasa-cloud',
+    name: 'Kasara Jasa & Invoice Cloud',
+    slug: 'kasara-jasa-cloud',
     short_description: 'Aplikasi website pencatatan proyek jasa, tagihan invoice profesional, pembayaran termin, dan laporan laba per klien.',
     full_description: 'Aplikasi web modern untuk agensi, konsultan, pekerja lepas, teknisi bengkel/servis, dan penyedia jasa profesional. Memungkinkan pengiriman invoice otomatis, pemantauan piutang jatuh tempo, dan pencatatan biaya operasional per pekerjaan jasa.',
     icon_url: '',
@@ -251,20 +346,19 @@ const DEMO_APPS: Application[] = [
       file_key: 'web',
       file_size: 0,
       sha256_hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-      download_url: 'https://jasa.mashallplan.id',
+      download_url: 'https://jasa.kasara.id',
       release_notes: 'Versi cloud web app terbaru.',
       is_latest: 1,
       is_active: 1,
       created_at: '2026-11-03 10:00:00',
     },
     versions: [],
-    download_count: 215,
+    download_count: 0,
   },
 ];
 
 // In-Memory store for offline fallback / demo admin operations
 let localAppsState: Application[] = [...DEMO_APPS];
-let localMessagesState: ContactMessage[] = [];
 
 export const api = {
   // Generic fetch wrapper
@@ -279,14 +373,17 @@ export const api = {
 
     try {
       const res = await fetch(url, { ...options, headers });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('BACKEND_UNAVAILABLE');
+      }
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         throw new Error(data?.error || `Request failed with status ${res.status}`);
       }
       return data;
     } catch (err: any) {
-      // If network fails (e.g. running purely Vite without backend proxy), handle gracefully
-      console.warn(`[API] Remote call to ${url} fallback to mock:`, err.message);
+      // If network fails (e.g. running purely Vite without backend proxy), fall back cleanly
       throw err;
     }
   },
@@ -301,13 +398,80 @@ export const api = {
       });
     } catch (err: any) {
       // Local fallback for quick preview if backend is not yet deployed
-      if (username === 'admin' && (password === 'admin123' || password.length >= 6)) {
-        const mockUser = { id: 'adm_demo', username: 'admin', email: 'admin@mashallplan.id', role: 'superadmin' };
-        const mockToken = 'demo-jwt-token-mashall-plan';
+      const creds = getLocalAdminCreds();
+      const input = username.trim();
+      const matchIdentity = input === creds.username || input.toLowerCase() === creds.email.toLowerCase();
+      if (matchIdentity && password === creds.password) {
+        const mockUser = { id: 'adm_demo', username: creds.username, email: creds.email, role: 'superadmin' };
+        const mockToken = 'demo-jwt-token-kasara';
         setStoredAuth(mockToken, mockUser);
         return { token: mockToken, user: mockUser };
       }
-      throw err;
+      throw new Error('Username atau kata sandi salah.');
+    }
+  },
+
+  async updateAdminCredentials(payload: {
+    current_password: string;
+    new_username: string;
+    new_email?: string;
+    new_password?: string;
+  }): Promise<{ message: string; token: string; user: any }> {
+    try {
+      const data = await this.fetchWithAuth('/api/auth/credentials', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (data.token && data.user) {
+        setStoredAuth(data.token, data.user);
+      }
+      return data;
+    } catch (err: any) {
+      // If backend returned an explicit validation/auth error, propagate it
+      if (
+        err?.message &&
+        err.message !== 'BACKEND_UNAVAILABLE' &&
+        !err.message.includes('Failed to fetch') &&
+        !err.message.includes('Request failed with status 404') &&
+        !err.message.includes('JSON')
+      ) {
+        throw err;
+      }
+      // Local preview fallback
+      const creds = getLocalAdminCreds();
+      if (payload.current_password !== creds.password) {
+        throw new Error('Kata sandi saat ini tidak sesuai.');
+      }
+      const nextUsername = payload.new_username.trim();
+      if (nextUsername.length < 3) {
+        throw new Error('Username minimal 3 karakter.');
+      }
+      if (payload.new_password && payload.new_password.length < 8) {
+        throw new Error('Kata sandi baru minimal 8 karakter.');
+      }
+
+      const updatedCreds = {
+        username: nextUsername,
+        email: payload.new_email?.trim().toLowerCase() || creds.email,
+        password: payload.new_password && payload.new_password.length > 0 ? payload.new_password : creds.password,
+      };
+      localStorage.setItem(LOCAL_ADMIN_CREDS_KEY, JSON.stringify(updatedCreds));
+
+      const updatedUser = {
+        id: 'adm_demo',
+        username: updatedCreds.username,
+        email: updatedCreds.email,
+        role: 'superadmin',
+      };
+      const mockToken = 'demo-jwt-token-kasara';
+      setStoredAuth(mockToken, updatedUser);
+
+      return {
+        message: 'Username dan kata sandi admin berhasil diperbarui!',
+        token: mockToken,
+        user: updatedUser,
+      };
     }
   },
 
@@ -352,23 +516,29 @@ export const api = {
       const data = await this.fetchWithAuth(`/api/apps?${searchParams.toString()}`);
       return data.applications;
     } catch {
-      // Filter from local store
-      return localAppsState.filter((app) => {
-        if (params.status && app.status !== params.status) return false;
-        if (!params.status && app.status !== 'published') return false;
-        if (params.category && app.category_slug !== params.category && app.category_id !== params.category) return false;
-        if (params.platform && app.platform_slug !== params.platform && app.platform_id !== params.platform) return false;
-        if (params.business_type && app.business_type !== params.business_type) return false;
-        if (params.business_classification && app.business_classification !== params.business_classification) return false;
-        if (params.organization_type && app.organization_type !== params.organization_type) return false;
-        if (params.search) {
-          const q = params.search.toLowerCase();
-          const matchName = app.name.toLowerCase().includes(q);
-          const matchDesc = app.short_description.toLowerCase().includes(q);
-          if (!matchName && !matchDesc) return false;
-        }
-        return true;
-      });
+      // Filter from local store and attach real recorded download counts
+      const localDownloads = loadLocalDownloads();
+      return localAppsState
+        .filter((app) => {
+          if (params.status && params.status !== 'all' && app.status !== params.status) return false;
+          if (!params.status && app.status !== 'published') return false;
+          if (params.category && app.category_slug !== params.category && app.category_id !== params.category) return false;
+          if (params.platform && app.platform_slug !== params.platform && app.platform_id !== params.platform) return false;
+          if (params.business_type && app.business_type !== params.business_type) return false;
+          if (params.business_classification && app.business_classification !== params.business_classification) return false;
+          if (params.organization_type && app.organization_type !== params.organization_type) return false;
+          if (params.search) {
+            const q = params.search.toLowerCase();
+            const matchName = app.name.toLowerCase().includes(q);
+            const matchDesc = app.short_description.toLowerCase().includes(q);
+            if (!matchName && !matchDesc) return false;
+          }
+          return true;
+        })
+        .map((app) => ({
+          ...app,
+          download_count: localDownloads.filter((d) => d.app_slug === app.slug).length,
+        }));
     }
   },
 
@@ -456,10 +626,17 @@ export const api = {
         headers,
         body: formData,
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('BACKEND_UNAVAILABLE');
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload gagal');
       return data;
     } catch (err: any) {
+      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
       // Local calculation fallback if testing in Vite dev environment
       const file = formData.get('file') as File;
       const versionNumber = (formData.get('version_number') as string) || '1.0.0';
@@ -502,6 +679,51 @@ export const api = {
     }
   },
 
+  async addWebLinkVersion(
+    appId: string,
+    payload: { external_url: string; version_number: string; release_notes: string; is_latest: boolean }
+  ): Promise<any> {
+    try {
+      return await this.fetchWithAuth(`/api/apps/${appId}/versions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch (err: any) {
+      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
+      const newVersion: ApplicationVersion = {
+        id: `ver_${Date.now()}`,
+        application_id: appId,
+        version_number: payload.version_number || '1.0.0',
+        file_name: 'web-access',
+        file_key: 'web',
+        file_size: 0,
+        sha256_hash: '',
+        download_url: payload.external_url.trim(),
+        release_notes: payload.release_notes || 'Tautan aplikasi web.',
+        is_latest: payload.is_latest ? 1 : 0,
+        is_active: 1,
+        created_at: new Date().toISOString(),
+      };
+
+      const targetApp = localAppsState.find(a => a.id === appId);
+      if (targetApp) {
+        if (payload.is_latest || !targetApp.latest_version) {
+          targetApp.latest_version = newVersion;
+        }
+        if (!targetApp.versions) targetApp.versions = [];
+        targetApp.versions.unshift(newVersion);
+      }
+
+      return {
+        message: 'Link website aplikasi berhasil disimpan.',
+        version: newVersion,
+      };
+    }
+  },
+
   // Contact
   async sendContact(data: { name: string; email: string; subject: string; message: string }): Promise<any> {
     try {
@@ -511,13 +733,18 @@ export const api = {
         body: JSON.stringify(data),
       });
     } catch {
-      localMessagesState.unshift({
+      const msgs = loadLocalContactMessages();
+      msgs.unshift({
         id: `msg_${Date.now()}`,
-        ...data,
+        name: data.name.trim(),
+        email: data.email.trim(),
+        subject: data.subject.trim(),
+        message: data.message.trim(),
         status: 'unread',
         created_at: new Date().toISOString(),
       });
-      return { message: 'Pesan Anda telah berhasil dikirim ke sistem Mashall Plan.' };
+      saveLocalContactMessages(msgs);
+      return { message: 'Pesan Anda telah berhasil dikirim ke sistem Kasara.' };
     }
   },
 
@@ -526,7 +753,20 @@ export const api = {
       const data = await this.fetchWithAuth('/api/contact');
       return data.messages;
     } catch {
-      return localMessagesState;
+      return loadLocalContactMessages();
+    }
+  },
+
+  async updateContactMessageStatus(id: string, status: 'unread' | 'read' | 'replied'): Promise<void> {
+    try {
+      await this.fetchWithAuth(`/api/contact/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+    } catch {
+      const msgs = loadLocalContactMessages().map((m) => (m.id === id ? { ...m, status } : m));
+      saveLocalContactMessages(msgs);
     }
   },
 
@@ -534,16 +774,24 @@ export const api = {
   async getSettings(): Promise<SiteSettings> {
     try {
       const data = await this.fetchWithAuth('/api/settings');
-      return data.settings;
+      return { ...DEFAULT_FIXED_SETTINGS, ...data.settings };
     } catch {
-      return {
-        site_name: 'Mashall Plan',
-        site_tagline: 'Pusat Distribusi & Aplikasi Pengelolaan Keuangan',
-        contact_email: 'kontak@mashallplan.id',
-        contact_phone: '+62 812-3456-7890',
-        contact_address: 'Indonesia',
-        max_upload_size_mb: '50',
-      };
+      return loadLocalSettings();
+    }
+  },
+
+  async saveSettings(settings: SiteSettings): Promise<{ message: string }> {
+    const fixedSettings: SiteSettings = { ...settings, site_name: 'Kasara' };
+    try {
+      await this.fetchWithAuth('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fixedSettings),
+      });
+      return { message: 'Pengaturan kontak berhasil disimpan!' };
+    } catch {
+      localStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(fixedSettings));
+      return { message: 'Pengaturan kontak berhasil disimpan!' };
     }
   },
 
@@ -554,15 +802,102 @@ export const api = {
     } catch {
       const total = localAppsState.length;
       const published = localAppsState.filter(a => a.status === 'published').length;
+      const msgs = loadLocalContactMessages();
+      const localDownloads = loadLocalDownloads();
       return {
         totalApps: total,
         publishedApps: published,
         draftApps: total - published,
         totalVersions: localAppsState.reduce((sum, a) => sum + (a.versions?.length || (a.latest_version ? 1 : 0)), 0),
         totalStorageBytes: 98500000,
-        totalDownloads: localAppsState.reduce((sum, a) => sum + (a.download_count || 0), 0),
-        unreadMessages: localMessagesState.filter(m => m.status === 'unread').length,
+        totalDownloads: localDownloads.length,
+        unreadMessages: msgs.filter(m => m.status === 'unread').length,
       };
     }
   },
+
+  recordLocalDownload(appSlug: string, appName: string, versionNumber: string) {
+    try {
+      const raw = localStorage.getItem(LOCAL_DOWNLOADS_DB_KEY);
+      const logs: any[] = raw ? JSON.parse(raw) : [];
+      logs.unshift({
+        id: `dl_${Date.now()}`,
+        app_slug: appSlug,
+        app_name: appName,
+        version_number: versionNumber,
+        downloaded_at: new Date().toISOString(),
+      });
+      localStorage.setItem(LOCAL_DOWNLOADS_DB_KEY, JSON.stringify(logs));
+    } catch {
+      // ignore storage errors
+    }
+  },
+
+  // --- APP DOWNLOADERS (NAMA, WA, KOTA, GMAIL) ---
+  async submitDownloader(payload: {
+    full_name: string;
+    whatsapp: string;
+    city: string;
+    email: string;
+    app_slug: string;
+    app_name: string;
+    version_number?: string;
+  }): Promise<{ id: string; message: string }> {
+    saveLastDownloaderProfile({
+      full_name: payload.full_name.trim(),
+      whatsapp: payload.whatsapp.trim(),
+      city: payload.city.trim(),
+      email: payload.email.trim().toLowerCase(),
+    });
+    try {
+      const res = await fetch('/api/downloaders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) throw new Error('BACKEND_UNAVAILABLE');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || 'Gagal menyimpan data.');
+      return data;
+    } catch (err: any) {
+      if (err?.message && err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
+      const list = loadLocalDownloaders();
+      const entry: AppDownloader = {
+        id: `dlr_${Date.now()}`,
+        full_name: payload.full_name.trim(),
+        whatsapp: payload.whatsapp.trim(),
+        city: payload.city.trim(),
+        email: payload.email.trim().toLowerCase(),
+        app_slug: payload.app_slug,
+        app_name: payload.app_name,
+        version_number: payload.version_number || '',
+        downloaded_at: new Date().toISOString(),
+      };
+      list.unshift(entry);
+      localStorage.setItem(LOCAL_DOWNLOADERS_KEY, JSON.stringify(list));
+      return { id: entry.id, message: 'Data berhasil disimpan.' };
+    }
+  },
+
+  async getAdminDownloaders(): Promise<AppDownloader[]> {
+    try {
+      const data = await this.fetchWithAuth('/api/admin/downloaders');
+      return data.downloaders || [];
+    } catch {
+      return loadLocalDownloaders();
+    }
+  },
+
+  async deleteDownloader(id: string): Promise<void> {
+    try {
+      await this.fetchWithAuth(`/api/admin/downloaders/${id}`, { method: 'DELETE' });
+    } catch {
+      const list = loadLocalDownloaders().filter((d) => d.id !== id);
+      localStorage.setItem(LOCAL_DOWNLOADERS_KEY, JSON.stringify(list));
+    }
+  },
 };
+

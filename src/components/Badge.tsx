@@ -1,5 +1,5 @@
 import React from 'react';
-import { Smartphone, Monitor, Globe, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Smartphone, Monitor, Globe, RefreshCw } from 'lucide-react';
 
 interface BadgeProps {
   label: string;
@@ -55,3 +55,4 @@ export const PlatformBadge: React.FC<{ platformSlug?: string; platformName?: str
       return <Badge label={platformName || 'Aplikasi'} variant="neutral" />;
   }
 };
+

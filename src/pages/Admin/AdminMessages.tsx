@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, CheckCircle, RefreshCw, Clock, User, Calendar, MessageSquare } from 'lucide-react';
+import { Mail, RefreshCw, MessageSquare } from 'lucide-react';
 import { ContactMessage } from '../../types';
 import { api } from '../../lib/api';
 
@@ -26,17 +26,12 @@ export const AdminMessages: React.FC = () => {
 
   const updateStatus = async (id: string, status: 'unread' | 'read' | 'replied') => {
     try {
-      await api.fetchWithAuth(`/api/contact/${id}/status`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
+      await api.updateContactMessageStatus(id, status);
       await fetchMessages();
       if (selectedMessage && selectedMessage.id === id) {
         setSelectedMessage({ ...selectedMessage, status });
       }
     } catch {
-      // Local fallback
       setMessages((prev) =>
         prev.map((m) => (m.id === id ? { ...m, status } : m))
       );
@@ -53,9 +48,6 @@ export const AdminMessages: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Kotak Pesan & Permintaan
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Pesan masuk dari pengunjung formulir Hubungi Kami yang tersimpan di Cloudflare D1.
-          </p>
         </div>
 
         <button
@@ -182,3 +174,4 @@ export const AdminMessages: React.FC = () => {
     </div>
   );
 };
+

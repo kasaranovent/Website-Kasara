@@ -102,3 +102,4 @@ Wrangler akan memuat frontend dari folder `dist/` dan mengeksekusi fungsi API ed
 | `npm run pages:dev` | Menjalankan emulator Cloudflare Pages Functions lokal dengan binding D1 & R2 |
 | `npm run d1:init` | Menjalankan migrasi skema tabel D1 (`migrations/0001_initial_schema.sql`) |
 | `npm run d1:seed` | Mengisi data referensi awal kategori, platform & pengaturan (`migrations/0002_seed_data.sql`) |
+

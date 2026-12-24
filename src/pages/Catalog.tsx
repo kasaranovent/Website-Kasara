@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Layers, RefreshCw, X } from 'lucide-react';
-import { Application, UserCategory, PlatformType } from '../types';
-import { USER_CATEGORIES, PLATFORMS } from '../lib/constants';
+import { Application } from '../types';
+import { USER_CATEGORIES } from '../lib/constants';
 import { api } from '../lib/api';
 import { AppCard } from '../components/AppCard';
 
@@ -9,12 +9,19 @@ interface CatalogProps {
   navigate: (path: string, param?: string) => void;
 }
 
+const CATALOG_PLATFORMS = [
+  { id: 'android-offline', label: 'Android' },
+  { id: 'desktop-offline', label: 'Windows / Desktop' },
+  { id: 'website', label: 'Website' },
+] as const;
+
 export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedPlatform, setSelectedPlatform] = useState<string>('');
+  const [selectedConnection, setSelectedConnection] = useState<string>('');
 
   const fetchCatalog = async () => {
     setLoading(true);
@@ -25,7 +32,12 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
         search: searchQuery || undefined,
         status: 'published',
       });
-      setApps(data);
+      const filtered = data.filter((app) => {
+        if (selectedConnection === 'offline') return Boolean(app.is_offline);
+        if (selectedConnection === 'online') return Boolean(app.is_online);
+        return true;
+      });
+      setApps(filtered);
     } catch (err) {
       console.error('Failed to fetch apps:', err);
     } finally {
@@ -35,7 +47,7 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
 
   useEffect(() => {
     fetchCatalog();
-  }, [selectedCategory, selectedPlatform]);
+  }, [selectedCategory, selectedPlatform, selectedConnection]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,33 +57,22 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
   const clearFilters = () => {
     setSelectedCategory('');
     setSelectedPlatform('');
+    setSelectedConnection('');
     setSearchQuery('');
   };
 
-  const hasActiveFilters = Boolean(selectedCategory || selectedPlatform || searchQuery);
+  const hasActiveFilters = Boolean(selectedCategory || selectedPlatform || selectedConnection || searchQuery);
 
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
       {/* Catalog Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
-        <div>
-          <span className="text-xs uppercase font-bold tracking-widest text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
-            Katalog Lengkap
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
-            Koleksi Aplikasi Keuangan Terarah
-          </h1>
-          <p className="text-slate-600 text-sm sm:text-base mt-1.5">
-            Jelajahi seluruh daftar perangkat lunak akuntansi, kasir offline, dan pembukuan organisasi.
-          </p>
-        </div>
-
-        <button
-          onClick={() => navigate('/wizard')}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-all"
-        >
-          <span>Gunakan Wizard Rekomendasi</span>
-        </button>
+      <div className="pb-6 border-b border-slate-200">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Katalog Aplikasi Keuangan
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base mt-1.5">
+          Jelajahi berbagai aplikasi keuangan untuk kebutuhan pribadi, usaha, maupun organisasi Anda.
+        </p>
       </div>
 
       {/* Filter Bar & Search */}
@@ -123,11 +124,23 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
               className="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:ring-brand-500 focus:border-brand-500"
             >
               <option value="">Semua Platform</option>
-              {PLATFORMS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
+              {
+                CATALOG_PLATFORMS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))
+              }
+            </select>
+
+            <select
+              value={selectedConnection}
+              onChange={(e) => setSelectedConnection(e.target.value)}
+              className="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:ring-brand-500 focus:border-brand-500"
+            >
+              <option value="">Online & Offline</option>
+              <option value="offline">Offline</option>
+              <option value="online">Online</option>
             </select>
 
             {hasActiveFilters && (
@@ -185,3 +198,4 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
     </div>
   );
 };
+

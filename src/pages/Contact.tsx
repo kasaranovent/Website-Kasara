@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api } from '../lib/api';
 import { SiteSettings } from '../types';
 
@@ -46,14 +46,11 @@ export const Contact: React.FC = () => {
     <div className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-12">
       {/* Header */}
       <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="text-xs uppercase font-bold tracking-widest text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
-          Layanan & Bantuan
-        </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Hubungi Pengelola Mashall Plan
+          Hubungi Kami
         </h1>
         <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-          Punya kebutuhan aplikasi khusus, pertanyaan seputar pembukuan UMKM/yayasan, atau masukan untuk pengembangan platform? Kami siap membantu.
+          Memiliki pertanyaan, membutuhkan bantuan, atau ingin memberikan saran untuk Kasara? Kami siap mendengarkan dan membantu Anda.
         </p>
       </div>
 
@@ -72,7 +69,7 @@ export const Contact: React.FC = () => {
               <Mail className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
               <div>
                 <span className="text-xs text-slate-400 block">Email Resmi:</span>
-                <span className="font-semibold">{settings?.contact_email || 'kontak@mashallplan.id'}</span>
+                <span className="font-semibold">{settings?.contact_email || 'kasara.novent@gmail.com'}</span>
               </div>
             </div>
 
@@ -80,7 +77,7 @@ export const Contact: React.FC = () => {
               <Phone className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <span className="text-xs text-slate-400 block">WhatsApp / Telepon:</span>
-                <span className="font-semibold">{settings?.contact_phone || '+62 812-3456-7890'}</span>
+                <span className="font-semibold">{settings?.contact_phone || '082311526160'}</span>
               </div>
             </div>
 
@@ -95,14 +92,14 @@ export const Contact: React.FC = () => {
 
           <div className="pt-4 border-t border-slate-700/80 text-xs text-slate-400 leading-relaxed">
             <p>
-              *Setiap formulir kontak yang dikirim akan langsung tersimpan di Cloudflare D1 Database untuk ditindaklanjuti secara aman oleh admin.
+              Setiap pesan yang Anda kirim akan diterima oleh tim Kasara dan ditindaklanjuti sesuai kebutuhan.
             </p>
           </div>
         </div>
 
         {/* Contact Form */}
         <div className="md:col-span-7 bg-white p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
-          <h3 className="text-xl font-bold text-slate-900">Kirimkan Pesan atau Konsultasi</h3>
+          <h3 className="text-xl font-bold text-slate-900">Kirim Pesan kepada Kami</h3>
 
           {successMessage && (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
@@ -195,3 +192,4 @@ export const Contact: React.FC = () => {
     </div>
   );
 };
+

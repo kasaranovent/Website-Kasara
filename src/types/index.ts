@@ -6,7 +6,11 @@ export type BusinessClassification = 'dagang_murni' | 'semi_manufaktur';
 
 export type OrganizationType = 'sosial' | 'kemasyarakatan' | 'pendidikan' | 'lainnya';
 
+export type SpecialNeedType = 'anggaran_proyek' | 'biaya_produksi' | 'pengelolaan_sewa' | 'pembagian_hasil';
+
 export type PlatformType = 'android-offline' | 'desktop-offline' | 'website' | 'offline-online';
+
+export type AccountingMethod = 'cash_basis' | 'accrual_basis';
 
 export type AppStatus = 'draft' | 'published';
 
@@ -57,6 +61,7 @@ export interface Application {
   platform_id: string;
   platform_slug?: PlatformType;
   platform_name?: string;
+  accounting_method?: AccountingMethod | 'both' | null;
   is_offline: boolean | number;
   is_online: boolean | number;
   system_requirements?: string;
@@ -98,12 +103,14 @@ export interface SiteSettings {
 }
 
 export interface WizardSelection {
-  step: 1 | 2 | 3 | 4 | 5;
+  step: 1 | 2 | 3 | 4 | 5 | 6;
   category: UserCategory | null;
   businessType: BusinessType | null;
   businessClassification: BusinessClassification | null;
   organizationType: OrganizationType | null;
+  specialNeed: SpecialNeedType | null;
   platform: PlatformType | null;
+  accountingMethod: AccountingMethod | null;
 }
 
 export interface DashboardStats {
@@ -115,3 +122,16 @@ export interface DashboardStats {
   totalDownloads: number;
   unreadMessages: number;
 }
+
+export interface AppDownloader {
+  id: string;
+  full_name: string;
+  whatsapp: string;
+  city: string;
+  email: string;
+  app_slug: string;
+  app_name: string;
+  version_number?: string;
+  downloaded_at: string;
+}
+

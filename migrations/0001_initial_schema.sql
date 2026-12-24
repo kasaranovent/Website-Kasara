@@ -120,3 +120,4 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
     details TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+

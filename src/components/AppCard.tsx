@@ -1,7 +1,7 @@
 import React from 'react';
-import { Download, ArrowRight, ExternalLink, HardDrive, WifiOff, CheckCircle } from 'lucide-react';
+import { ArrowRight, HardDrive, WifiOff } from 'lucide-react';
 import { Application } from '../types';
-import { PlatformBadge, Badge } from './Badge';
+import { PlatformBadge } from './Badge';
 
 interface AppCardProps {
   app: Application;
@@ -11,7 +11,6 @@ interface AppCardProps {
 export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
   const latest = app.latest_version;
   const isWeb = app.platform_slug === 'website';
-  const isAndroid = app.platform_slug === 'android-offline';
 
   const formatFileSize = (bytes?: number) => {
     if (!bytes || bytes === 0) return null;
@@ -29,7 +28,7 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
             {app.is_offline ? (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                 <WifiOff className="w-3 h-3 text-slate-500" />
-                <span>100% Offline</span>
+                <span>Offline</span>
               </span>
             ) : null}
           </div>
@@ -108,3 +107,4 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
     </div>
   );
 };
+

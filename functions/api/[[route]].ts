@@ -10,7 +10,18 @@ export interface Env {
   MAX_UPLOAD_SIZE_MB?: string;
 }
 
-const app = new Hono<{ Bindings: Env }>().basePath('/api');
+interface AdminTokenPayload {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+}
+
+type AppVariables = {
+  adminUser: AdminTokenPayload;
+};
+
+const app = new Hono<{ Bindings: Env; Variables: AppVariables }>().basePath('/api');
 
 // Global middleware
 app.use('*', cors({
@@ -150,8 +161,8 @@ const requireAdmin = async (c: any, next: any) => {
   const token = authHeader.substring(7);
   const secret = getJwtSecret(c.env);
   const payload = await verifyToken(token, secret);
-  if (!payload) {
-    return c.json({ error: 'Sesi telah berakhir atau token tidak valid.' }, 401);
+  if (!payload || (payload.role !== 'superadmin' && payload.role !== 'admin')) {
+    return c.json({ error: 'Sesi telah berakhir atau akses admin tidak valid.' }, 401);
   }
   c.set('adminUser', payload);
   await next();
@@ -246,6 +257,100 @@ app.get('/auth/me', requireAdmin, async (c) => {
   return c.json({ user });
 });
 
+// Update Admin Username, Email & Password
+app.put('/auth/credentials', requireAdmin, async (c) => {
+  const db = c.env.DB;
+  if (!db) return c.json({ error: 'Database binding tidak tersedia' }, 500);
+
+  const authAdmin = c.get('adminUser');
+  const body = await c.req.json();
+  const { current_password, new_username, new_email, new_password } = body;
+
+  if (!current_password) {
+    return c.json({ error: 'Kata sandi saat ini wajib diisi untuk verifikasi keamanan.' }, 400);
+  }
+
+  const admin = await db.prepare('SELECT * FROM admins WHERE id = ?').bind(authAdmin.id).first<any>();
+  if (!admin) {
+    return c.json({ error: 'Akun admin tidak ditemukan.' }, 404);
+  }
+
+  const isValid = (await hashPassword(current_password, admin.salt)) === admin.password_hash;
+  if (!isValid) {
+    return c.json({ error: 'Kata sandi saat ini tidak sesuai.' }, 401);
+  }
+
+  const updatedUsername = new_username?.trim() ? new_username.trim() : admin.username;
+  const updatedEmail = new_email?.trim() ? new_email.trim().toLowerCase() : admin.email;
+
+  if (updatedUsername.length < 3) {
+    return c.json({ error: 'Username minimal 3 karakter.' }, 400);
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(updatedEmail)) {
+    return c.json({ error: 'Format alamat email tidak valid.' }, 400);
+  }
+
+  // Check duplicate username/email across other admins
+  const conflict = await db.prepare(`
+    SELECT id FROM admins WHERE (username = ? OR email = ?) AND id != ?
+  `).bind(updatedUsername, updatedEmail, admin.id).first();
+  if (conflict) {
+    return c.json({ error: 'Username atau email sudah digunakan oleh akun admin lain.' }, 409);
+  }
+
+  let updatedHash = admin.password_hash;
+  let updatedSalt = admin.salt;
+
+  if (new_password && new_password.length > 0) {
+    if (new_password.length < 8) {
+      return c.json({ error: 'Kata sandi baru minimal 8 karakter.' }, 400);
+    }
+    updatedSalt = generateSalt();
+    updatedHash = await hashPassword(new_password, updatedSalt);
+  }
+
+  await db.prepare(`
+    UPDATE admins
+    SET username = ?, email = ?, password_hash = ?, salt = ?, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ?
+  `).bind(updatedUsername, updatedEmail, updatedHash, updatedSalt, admin.id).run();
+
+  try {
+    const auditId = generateId('aud');
+    await db.prepare(`
+      INSERT INTO admin_audit_logs (id, admin_id, action, target_type, target_id, details)
+      VALUES (?, ?, 'UPDATE_CREDENTIALS', 'admin', ?, ?)
+    `).bind(
+      auditId,
+      admin.id,
+      admin.id,
+      JSON.stringify({ username_changed: updatedUsername !== admin.username, password_changed: Boolean(new_password) })
+    ).run();
+  } catch (err) {
+    console.error('Failed to write audit log:', err);
+  }
+
+  const token = await createToken({
+    id: admin.id,
+    username: updatedUsername,
+    email: updatedEmail,
+    role: admin.role,
+  }, getJwtSecret(c.env));
+
+  return c.json({
+    message: 'Username dan/atau kata sandi admin berhasil diperbarui.',
+    token,
+    user: {
+      id: admin.id,
+      username: updatedUsername,
+      email: updatedEmail,
+      role: admin.role,
+    },
+  });
+});
+
 // --- APPLICATIONS ROUTES ---
 
 // List Applications (Public & Filtered)
@@ -275,8 +380,10 @@ app.get('/apps', async (c) => {
   `;
   const params: any[] = [];
 
-  // Filter public vs admin
-  if (status) {
+  // Filter public vs admin ('all' returns published + draft for admin)
+  if (status === 'all') {
+    // No status restriction
+  } else if (status) {
     query += ' AND a.status = ?';
     params.push(status);
   } else {
@@ -503,7 +610,7 @@ app.delete('/apps/:id', requireAdmin, async (c) => {
   const versions = await db.prepare('SELECT file_key FROM application_versions WHERE application_id = ?').bind(id).all<any>();
   if (bucket && versions.results) {
     for (const v of versions.results) {
-      if (v.file_key) {
+      if (v.file_key && v.file_key !== 'web') {
         try {
           await bucket.delete(v.file_key);
         } catch (e) {
@@ -520,18 +627,70 @@ app.delete('/apps/:id', requireAdmin, async (c) => {
 
 // --- APK UPLOAD & VERSION MANAGEMENT ---
 
-// Upload APK & Add Version (Admin)
+// Upload APK OR Add Website Link Version (Admin)
 app.post('/apps/:id/versions', requireAdmin, async (c) => {
   const db = c.env.DB;
   const bucket = c.env.APK_BUCKET;
-  if (!db || !bucket) {
-    return c.json({ error: 'D1 Database atau R2 Bucket tidak terhubung' }, 500);
+  if (!db) {
+    return c.json({ error: 'D1 Database tidak terhubung' }, 500);
   }
 
   const appId = c.req.param('id');
   const app = await db.prepare('SELECT id, slug, name FROM applications WHERE id = ?').bind(appId).first<any>();
   if (!app) {
     return c.json({ error: 'Aplikasi tidak ditemukan' }, 404);
+  }
+
+  const contentType = c.req.header('content-type') || '';
+
+  // Branch A: Website URL Link (JSON)
+  if (contentType.includes('application/json')) {
+    const body = await c.req.json();
+    const externalUrl = (body.external_url as string)?.trim();
+    const versionNumber = (body.version_number as string)?.trim() || '1.0.0';
+    const releaseNotes = (body.release_notes as string)?.trim() || 'Tautan aplikasi web.';
+    const isLatest = body.is_latest === true || body.is_latest === 'true' || body.is_latest === 1 || body.is_latest === '1';
+
+    if (!externalUrl || (!externalUrl.startsWith('http://') && !externalUrl.startsWith('https://'))) {
+      return c.json({ error: 'URL website harus valid dan diawali dengan http:// atau https://' }, 400);
+    }
+
+    if (isLatest) {
+      await db.prepare('UPDATE application_versions SET is_latest = 0 WHERE application_id = ?').bind(appId).run();
+    }
+
+    const versionId = generateId('ver');
+    await db.prepare(`
+      INSERT INTO application_versions (
+        id, application_id, version_number, file_name, file_key,
+        file_size, sha256_hash, download_url, release_notes, is_latest, is_active
+      ) VALUES (?, ?, ?, 'web-access', 'web', 0, '', ?, ?, ?, 1)
+    `).bind(
+      versionId, appId, versionNumber, externalUrl, releaseNotes, isLatest ? 1 : 0
+    ).run();
+
+    return c.json({
+      message: 'Link website aplikasi berhasil disimpan ke database.',
+      version: {
+        id: versionId,
+        application_id: appId,
+        version_number: versionNumber,
+        file_name: 'web-access',
+        file_key: 'web',
+        file_size: 0,
+        sha256_hash: '',
+        download_url: externalUrl,
+        release_notes: releaseNotes,
+        is_latest: isLatest ? 1 : 0,
+        is_active: 1,
+        created_at: new Date().toISOString(),
+      },
+    });
+  }
+
+  // Branch B: File Upload (.apk / .zip / .exe) to R2
+  if (!bucket) {
+    return c.json({ error: 'R2 Bucket tidak terhubung' }, 500);
   }
 
   // Parse multipart form
@@ -763,7 +922,7 @@ app.post('/contact', async (c) => {
     VALUES (?, ?, ?, ?, ?)
   `).bind(msgId, name.trim(), email.trim(), subject.trim(), message.trim()).run();
 
-  return c.json({ message: 'Pesan Anda telah berhasil dikirim. Tim Mashall Plan akan segera menghubungi Anda.' });
+  return c.json({ message: 'Pesan Anda telah berhasil dikirim. Tim Kasara akan segera menghubungi Anda.' });
 });
 
 // List Messages (Admin)
@@ -851,6 +1010,74 @@ app.get('/admin/stats', requireAdmin, async (c) => {
       unreadMessages: unreadCount?.total || 0,
     },
   });
+});
+
+// ============================================================================
+// APP DOWNLOADERS (DATA PENGUNDUH APK)
+// ============================================================================
+app.post('/downloaders', async (c) => {
+  const db = c.env.DB;
+  const body = await c.req.json().catch(() => ({}));
+
+  const fullName = String(body.full_name || '').trim();
+  const whatsapp = String(body.whatsapp || '').trim();
+  const city = String(body.city || '').trim();
+  const email = String(body.email || '').trim().toLowerCase();
+  const appSlug = String(body.app_slug || '').trim();
+  const appName = String(body.app_name || '').trim();
+  const versionNumber = String(body.version_number || '').trim();
+
+  if (!appSlug) {
+    return c.json({ error: 'Aplikasi tidak valid.' }, 400);
+  }
+
+  const id = `dl_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const downloadedAt = new Date().toISOString();
+
+  await db
+    .prepare(
+      `INSERT INTO app_downloaders (id, full_name, whatsapp, city, email, app_slug, app_name, version_number, downloaded_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(id, fullName, whatsapp, city, email, appSlug, appName || appSlug, versionNumber, downloadedAt)
+    .run();
+
+  return c.json(
+    {
+      downloader: {
+        id,
+        full_name: fullName,
+        whatsapp,
+        city,
+        email,
+        app_slug: appSlug,
+        app_name: appName || appSlug,
+        version_number: versionNumber,
+        downloaded_at: downloadedAt,
+      },
+    },
+    201
+  );
+});
+
+app.get('/admin/downloaders', requireAdmin, async (c) => {
+  const db = c.env.DB;
+  const { results } = await db
+    .prepare(
+      `SELECT id, full_name, whatsapp, city, email, app_slug, app_name, version_number, downloaded_at
+       FROM app_downloaders
+       ORDER BY downloaded_at DESC`
+    )
+    .all();
+
+  return c.json({ downloaders: results || [] });
+});
+
+app.delete('/admin/downloaders/:id', requireAdmin, async (c) => {
+  const db = c.env.DB;
+  const id = c.req.param('id');
+  await db.prepare('DELETE FROM app_downloaders WHERE id = ?').bind(id).run();
+  return c.json({ success: true });
 });
 
 export const onRequest = handle(app);

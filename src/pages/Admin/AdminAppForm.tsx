@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ArrowLeft, 
   Save, 
   Upload, 
-  HardDrive, 
-  FileCheck, 
-  ShieldCheck, 
-  Trash2, 
   CheckCircle, 
   AlertCircle,
-  FileCode,
-  Smartphone,
-  Plus
+  Globe
 } from 'lucide-react';
 import { 
   Application, 
-  ApplicationVersion, 
   UserCategory, 
   BusinessType, 
   BusinessClassification, 
@@ -33,7 +25,7 @@ import { api } from '../../lib/api';
 
 interface AdminAppFormProps {
   appId?: string;
-  setTab: (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'settings', editId?: string) => void;
+  setTab: (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'downloaders' | 'settings', editId?: string) => void;
 }
 
 export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => {
@@ -67,8 +59,10 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
   // Loaded Application (for editing)
   const [existingApp, setExistingApp] = useState<Application | null>(null);
 
-  // APK Upload State
+  // APK / Web Link Distribution State
+  const [releaseMode, setReleaseMode] = useState<'file' | 'url'>('file');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [externalUrl, setExternalUrl] = useState('');
   const [versionNumber, setVersionNumber] = useState('');
   const [releaseNotes, setReleaseNotes] = useState('');
   const [isLatestVersion, setIsLatestVersion] = useState(true);
@@ -102,6 +96,9 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
           featured: app.featured ? 1 : 0,
           sort_order: app.sort_order || 0,
         });
+        if (app.platform_slug === 'website' || app.latest_version?.file_key === 'web') {
+          setReleaseMode('url');
+        }
       }).catch((err) => {
         setErrorMsg(`Gagal memuat aplikasi: ${err.message}`);
       }).finally(() => {
@@ -164,6 +161,11 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       is_offline: isOff,
       is_online: isOn,
     }));
+    if (slug === 'website') {
+      setReleaseMode('url');
+    } else {
+      setReleaseMode('file');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -203,7 +205,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
     }
   };
 
-  // APK Upload Handler
+  // APK Upload or Website URL Handler
   const handleUploadApk = async (e: React.FormEvent) => {
     e.preventDefault();
     setUploadError(null);
@@ -212,17 +214,46 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
 
     const targetAppId = appId || existingApp?.id;
     if (!targetAppId) {
-      setUploadError('Simpan data aplikasi terlebih dahulu sebelum mengunggah APK.');
-      return;
-    }
-
-    if (!uploadFile) {
-      setUploadError('Pilih berkas APK terlebih dahulu.');
+      setUploadError('Simpan data aplikasi terlebih dahulu sebelum menambahkan rilis.');
       return;
     }
 
     if (!versionNumber) {
       setUploadError('Nomor versi wajib diisi (contoh: 1.0.0).');
+      return;
+    }
+
+    if (releaseMode === 'url') {
+      const trimmedUrl = externalUrl.trim();
+      if (!trimmedUrl || (!trimmedUrl.startsWith('http://') && !trimmedUrl.startsWith('https://'))) {
+        setUploadError('Masukkan link website yang valid (diawali dengan http:// atau https://).');
+        return;
+      }
+
+      setUploadProgress(true);
+      try {
+        const res = await api.addWebLinkVersion(targetAppId, {
+          external_url: trimmedUrl,
+          version_number: versionNumber.trim(),
+          release_notes: releaseNotes.trim() || 'Tautan aplikasi web.',
+          is_latest: isLatestVersion,
+        });
+        setUploadSuccess(res.message || 'Link website aplikasi berhasil disimpan.');
+        setExternalUrl('');
+        setVersionNumber('');
+        setReleaseNotes('');
+        const refreshed = await api.getApplicationBySlug(targetAppId);
+        setExistingApp(refreshed);
+      } catch (err: any) {
+        setUploadError(err.message || 'Gagal menyimpan link website.');
+      } finally {
+        setUploadProgress(false);
+      }
+      return;
+    }
+
+    if (!uploadFile) {
+      setUploadError('Pilih berkas APK/ZIP/EXE terlebih dahulu.');
       return;
     }
 
@@ -268,24 +299,10 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
 
   return (
     <div className="space-y-8 pb-12">
-      {/* Top Header */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => setTab('apps')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Daftar Aplikasi</span>
-        </button>
-      </div>
-
       <div className="border-b border-slate-200 pb-4">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           {isEditing ? `Sunting Aplikasi: ${formData.name || 'Aplikasi'}` : 'Tambah Aplikasi Baru'}
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Lengkapi metadata aplikasi, sesuaikan klasifikasi kebutuhan, lalu kelola paket berkas APK di R2.
-        </p>
       </div>
 
       {successMsg && (
@@ -317,7 +334,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
             <input
               type="text"
               required
-              placeholder="Contoh: Mashall Kasir Retail"
+              placeholder="Contoh: Kasara Kasir Retail"
               value={formData.name}
               onChange={(e) => handleNameChange(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
@@ -332,7 +349,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
             <input
               type="text"
               required
-              placeholder="mashall-kasir-retail"
+              placeholder="kasara-kasir-retail"
               value={formData.slug}
               onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm font-mono text-xs"
@@ -543,21 +560,54 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
         </div>
       </form>
 
-      {/* APK Upload & Version Section (Only visible when editing an existing app) */}
+      {/* APK Upload & Website Link Section (Only visible when editing an existing app) */}
       {isEditing && (
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
           <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
-                3. Unggah Berkas APK ke Cloudflare R2
+                3. Distribusi Aplikasi (Unggah Berkas atau Link Website)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                File akan divalidasi keutuhan format arsipnya, dihitung SHA-256 secara biner, dan disimpan di bucket R2.
-              </p>
             </div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-              Maksimal 50 MB
-            </span>
+            {releaseMode === 'file' && (
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                Maksimal 50 MB
+              </span>
+            )}
+          </div>
+
+          {/* Mode Toggle */}
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 max-w-md">
+            <button
+              type="button"
+              onClick={() => {
+                setReleaseMode('file');
+                setUploadError(null);
+              }}
+              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
+                releaseMode === 'file'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Unggah Berkas (.APK/.EXE)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setReleaseMode('url');
+                setUploadError(null);
+              }}
+              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
+                releaseMode === 'url'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Link Website (URL)</span>
+            </button>
           </div>
 
           {uploadSuccess && (
@@ -583,17 +633,32 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
 
           <form onSubmit={handleUploadApk} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Pilih File APK (.apk)
-                </label>
-                <input
-                  type="file"
-                  accept=".apk,.zip,.exe"
-                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer border border-slate-300 rounded-xl p-1"
-                />
-              </div>
+              {releaseMode === 'file' ? (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Pilih File (.apk / .zip / .exe)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".apk,.zip,.exe"
+                    onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer border border-slate-300 rounded-xl p-1"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    URL Website Aplikasi
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://warung.kasara.id"
+                    value={externalUrl}
+                    onChange={(e) => setExternalUrl(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -638,48 +703,61 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
                 disabled={uploadProgress}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/25 transition-all disabled:opacity-50"
               >
-                <Upload className="w-4 h-4" />
-                <span>{uploadProgress ? 'Memproses & Mengunggah...' : 'Unggah APK ke R2'}</span>
+                {releaseMode === 'file' ? <Upload className="w-4 h-4" /> : <Globe className="w-4 h-4" />}
+                <span>
+                  {uploadProgress
+                    ? 'Menyimpan...'
+                    : releaseMode === 'file'
+                    ? 'Unggah APK ke R2'
+                    : 'Simpan Link Website'}
+                </span>
               </button>
             </div>
           </form>
 
           {/* List of existing versions */}
           <div className="pt-6 border-t border-slate-100 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Riwayat Berkas Versi ({existingApp?.versions?.length || 0})</h3>
+            <h3 className="font-bold text-slate-900 text-sm">Riwayat Berkas & Tautan Versi ({existingApp?.versions?.length || 0})</h3>
             {existingApp?.versions && existingApp.versions.length > 0 ? (
               <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
-                {existingApp.versions.map((ver) => (
-                  <div key={ver.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">v{ver.version_number}</span>
-                        {ver.is_latest ? (
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-                            Latest
+                {existingApp.versions.map((ver) => {
+                  const isWebLink = ver.file_key === 'web' || ver.download_url?.startsWith('http');
+                  return (
+                    <div key={ver.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-white">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-900">v{ver.version_number}</span>
+                          {ver.is_latest ? (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
+                              Latest
+                            </span>
+                          ) : null}
+                          <span className="text-slate-400 font-mono text-[11px]">
+                            {isWebLink ? ver.download_url : ver.file_name}
                           </span>
-                        ) : null}
-                        <span className="text-slate-400 font-mono text-[11px]">{ver.file_name}</span>
+                        </div>
+                        <p className="text-slate-500 text-[11px] mt-0.5">{ver.release_notes || 'Pembaruan rilis.'}</p>
+                        {ver.sha256_hash && (
+                          <div className="text-[10px] font-mono text-slate-400 mt-1 truncate max-w-md">
+                            SHA256: {ver.sha256_hash}
+                          </div>
+                        )}
                       </div>
-                      <p className="text-slate-500 text-[11px] mt-0.5">{ver.release_notes || 'Pembaruan rilis.'}</p>
-                      <div className="text-[10px] font-mono text-slate-400 mt-1 truncate max-w-md">
-                        SHA256: {ver.sha256_hash}
-                      </div>
-                    </div>
 
-                    <div className="text-right shrink-0">
-                      <span className="text-slate-500 text-[11px] block">
-                        {(ver.file_size / (1024 * 1024)).toFixed(1)} MB
-                      </span>
-                      <span className="text-slate-400 text-[10px]">
-                        {new Date(ver.created_at).toLocaleDateString('id-ID')}
-                      </span>
+                      <div className="text-right shrink-0">
+                        <span className="text-slate-500 text-[11px] block">
+                          {isWebLink ? 'Link Website' : `${(ver.file_size / (1024 * 1024)).toFixed(1)} MB`}
+                        </span>
+                        <span className="text-slate-400 text-[10px]">
+                          {new Date(ver.created_at).toLocaleDateString('id-ID')}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
-              <p className="text-xs text-slate-400 italic">Belum ada versi berkas yang diunggah untuk aplikasi ini.</p>
+              <p className="text-xs text-slate-400 italic">Belum ada versi berkas atau link website yang ditambahkan untuk aplikasi ini.</p>
             )}
           </div>
         </div>

@@ -265,3 +265,4 @@ Untuk memastikan respons query tetap berada di bawah 20 milidetik pada kuota gra
 - `idx_versions_application_id` pada `application_versions(application_id)`
 - `idx_versions_is_latest` pada `application_versions(is_latest)`
 - `idx_contact_messages_status` pada `contact_messages(status)`
+

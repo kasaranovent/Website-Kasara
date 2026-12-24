@@ -15,6 +15,7 @@ import { AdminDashboard } from './pages/Admin/AdminDashboard';
 import { AdminAppsList } from './pages/Admin/AdminAppsList';
 import { AdminAppForm } from './pages/Admin/AdminAppForm';
 import { AdminMessages } from './pages/Admin/AdminMessages';
+import { AdminDownloaders } from './pages/Admin/AdminDownloaders';
 import { AdminSettings } from './pages/Admin/AdminSettings';
 import { getStoredToken } from './lib/api';
 
@@ -25,7 +26,7 @@ export const App: React.FC = () => {
   const [paramSlug, setParamSlug] = useState<string | null>(null);
 
   // Admin Sub-tab State
-  const [adminTab, setAdminTab] = useState<'dashboard' | 'apps' | 'app_form' | 'messages' | 'settings'>('dashboard');
+  const [adminTab, setAdminTab] = useState<'dashboard' | 'apps' | 'app_form' | 'messages' | 'downloaders' | 'settings'>('dashboard');
   const [adminEditId, setAdminEditId] = useState<string | undefined>(undefined);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(Boolean(getStoredToken()));
 
@@ -49,7 +50,7 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAdminSetTab = (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'settings', editId?: string) => {
+  const handleAdminSetTab = (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'downloaders' | 'settings', editId?: string) => {
     setAdminTab(tab);
     setAdminEditId(editId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -63,7 +64,6 @@ export const App: React.FC = () => {
       return (
         <AdminLogin
           onLoginSuccess={() => setIsAdminLoggedIn(true)}
-          navigate={navigate}
         />
       );
     }
@@ -79,6 +79,7 @@ export const App: React.FC = () => {
         {adminTab === 'apps' && <AdminAppsList setTab={handleAdminSetTab} navigate={navigate} />}
         {adminTab === 'app_form' && <AdminAppForm appId={adminEditId} setTab={handleAdminSetTab} />}
         {adminTab === 'messages' && <AdminMessages />}
+        {adminTab === 'downloaders' && <AdminDownloaders />}
         {adminTab === 'settings' && <AdminSettings />}
       </AdminLayout>
     );
@@ -116,3 +117,4 @@ export const App: React.FC = () => {
   );
 };
 export default App;
+

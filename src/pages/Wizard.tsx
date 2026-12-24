@@ -1,39 +1,31 @@
 import React, { useState } from 'react';
-import { 
-  ArrowRight, 
-  ArrowLeft, 
-  CheckCircle2, 
-  Store, 
-  Building2, 
-  HeartHandshake, 
-  User, 
-  Wrench, 
-  ShoppingBag, 
-  Factory, 
-  Briefcase, 
-  Smartphone, 
-  Monitor, 
-  Globe, 
-  RefreshCw,
+import {
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle2,
   Search,
   AlertCircle,
   PhoneCall,
   RotateCcw
 } from 'lucide-react';
-import { 
-  UserCategory, 
-  BusinessType, 
-  BusinessClassification, 
-  OrganizationType, 
-  PlatformType, 
-  Application 
+import {
+  UserCategory,
+  BusinessType,
+  BusinessClassification,
+  OrganizationType,
+  SpecialNeedType,
+  PlatformType,
+  AccountingMethod,
+  Application
 } from '../types';
-import { 
-  USER_CATEGORIES, 
-  BUSINESS_TYPES, 
-  TRADE_CLASSIFICATIONS, 
-  ORGANIZATION_TYPES, 
-  PLATFORMS 
+import {
+  USER_CATEGORIES,
+  BUSINESS_TYPES,
+  TRADE_CLASSIFICATIONS,
+  ORGANIZATION_TYPES,
+  SPECIAL_NEED_TYPES,
+  PLATFORMS,
+  ACCOUNTING_METHODS
 } from '../lib/constants';
 import { api } from '../lib/api';
 import { AppCard } from '../components/AppCard';
@@ -47,17 +39,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
   // 1: Category
   // 2: Business Type (UMKM / Perusahaan)
   // 'org': Special Org Flow
+  // 'special': Special Need Flow (Kebutuhan Khusus)
   // 3: Trade Classification
-  // 4: Platform
-  // 5: Summary & Results
-  const [currentStep, setCurrentStep] = useState<1 | 2 | 'org' | 3 | 4 | 5>(1);
+  // 4: Accounting Method (Cash Basis vs Accrual Basis)
+  // 5: Platform
+  // 6: Summary & Results
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 'org' | 'special' | 3 | 4 | 5 | 6>(1);
 
   // Selections
   const [selectedCategory, setSelectedCategory] = useState<UserCategory | null>(null);
   const [selectedBusinessType, setSelectedBusinessType] = useState<BusinessType | null>(null);
   const [selectedClassification, setSelectedClassification] = useState<BusinessClassification | null>(null);
   const [selectedOrgType, setSelectedOrgType] = useState<OrganizationType | null>(null);
+  const [selectedSpecialNeed, setSelectedSpecialNeed] = useState<SpecialNeedType | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<PlatformType | null>(null);
+  const [selectedAccountingMethod, setSelectedAccountingMethod] = useState<AccountingMethod | null>(null);
 
   // Result search state
   const [isSearching, setIsSearching] = useState(false);
@@ -72,13 +68,16 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
     setSelectedBusinessType(null);
     setSelectedClassification(null);
     setSelectedOrgType(null);
+    setSelectedSpecialNeed(null);
+    setSelectedAccountingMethod(null);
 
     if (catId === 'khusus') {
-      // Kebutuhan Khusus langsung menuju Hubungi Kami
-      navigate('/kontak');
+      // Kebutuhan Khusus menuju pilihan detail kebutuhan khusus
+      setCurrentStep('special');
     } else if (catId === 'pribadi') {
-      // Keuangan Pribadi langsung menuju Tahap 4
-      setCurrentStep(4);
+      // Keuangan Pribadi otomatis Cash Basis & langsung menuju Tahap 5 (Platform)
+      setSelectedAccountingMethod('cash_basis');
+      setCurrentStep(5);
     } else if (catId === 'yayasan') {
       // Yayasan dan Organisasi menuju alur khusus organisasi
       setCurrentStep('org');
@@ -112,38 +111,56 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
   // Special Org Flow: Select Org Type
   const handleSelectOrgType = (orgId: OrganizationType) => {
     setSelectedOrgType(orgId);
-    // Setelah memilih jenis organisasi, arahkan pengguna ke Tahap 4
+    // Setelah memilih jenis organisasi, arahkan pengguna ke Tahap 4 (Metode Pencatatan)
     setCurrentStep(4);
   };
 
-  // Step 4: Select Platform
+  // Special Need Flow: Select Specific Need
+  const handleSelectSpecialNeed = (specialId: SpecialNeedType) => {
+    setSelectedSpecialNeed(specialId);
+    setCurrentStep(4);
+  };
+
+  // Step 4: Select Accounting Method
+  const handleSelectAccountingMethod = (methodId: AccountingMethod) => {
+    setSelectedAccountingMethod(methodId);
+    setCurrentStep(5);
+  };
+
+  // Step 5: Select Platform
   const handleSelectPlatform = (platId: PlatformType) => {
     setSelectedPlatform(platId);
     setHasSearched(false);
     setMatchedApps([]);
-    setCurrentStep(5);
+    setCurrentStep(6);
   };
 
   // Back Navigation Handler
   const handleBack = () => {
     if (currentStep === 2) {
       setCurrentStep(1);
-    } else if (currentStep === 'org') {
+    } else if (currentStep === 'org' || currentStep === 'special') {
       setCurrentStep(1);
     } else if (currentStep === 3) {
       setCurrentStep(2);
     } else if (currentStep === 4) {
-      if (selectedCategory === 'pribadi') {
-        setCurrentStep(1);
-      } else if (selectedCategory === 'yayasan') {
+      if (selectedCategory === 'yayasan') {
         setCurrentStep('org');
+      } else if (selectedCategory === 'khusus') {
+        setCurrentStep('special');
       } else if (selectedBusinessType === 'dagang') {
         setCurrentStep(3);
       } else {
         setCurrentStep(2);
       }
     } else if (currentStep === 5) {
-      setCurrentStep(4);
+      if (selectedCategory === 'pribadi') {
+        setCurrentStep(1);
+      } else {
+        setCurrentStep(4);
+      }
+    } else if (currentStep === 6) {
+      setCurrentStep(5);
     }
   };
 
@@ -153,13 +170,15 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
     setSelectedBusinessType(null);
     setSelectedClassification(null);
     setSelectedOrgType(null);
+    setSelectedSpecialNeed(null);
     setSelectedPlatform(null);
+    setSelectedAccountingMethod(null);
     setHasSearched(false);
     setMatchedApps([]);
     setCurrentStep(1);
   };
 
-  // Execute Search on Step 5
+  // Execute Search on Step 6
   const executeSearch = async () => {
     setIsSearching(true);
     setHasSearched(true);
@@ -174,7 +193,14 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         status: 'published',
       });
 
-      setMatchedApps(apps);
+      const filtered = apps.filter((app) => {
+        if (!selectedAccountingMethod || !app.accounting_method || app.accounting_method === 'both') {
+          return true;
+        }
+        return app.accounting_method === selectedAccountingMethod;
+      });
+
+      setMatchedApps(filtered);
     } catch (err) {
       console.error('Error finding matching apps:', err);
       setMatchedApps([]);
@@ -200,34 +226,52 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
     return ORGANIZATION_TYPES.find(o => o.id === selectedOrgType)?.title || '-';
   };
 
+  const getSpecialNeedLabel = () => {
+    return SPECIAL_NEED_TYPES.find(s => s.id === selectedSpecialNeed)?.title || '-';
+  };
+
   const getPlatformLabel = () => {
     return PLATFORMS.find(p => p.id === selectedPlatform)?.title || '-';
+  };
+
+  const getAccountingMethodLabel = () => {
+    return ACCOUNTING_METHODS.find(m => m.id === selectedAccountingMethod)?.title || '-';
   };
 
   // Visual Progress Indicator
   const renderProgressBar = () => {
     const steps = [
       { id: 1, label: 'Kategori' },
-      { id: 2, label: selectedCategory === 'yayasan' ? 'Organisasi' : 'Jenis Usaha' },
-      { id: 3, label: 'Klasifikasi' },
-      { id: 4, label: 'Platform' },
-      { id: 5, label: 'Ringkasan' },
+      {
+        id: 2,
+        label:
+          selectedCategory === 'yayasan'
+            ? 'Organisasi'
+            : selectedCategory === 'khusus'
+            ? 'Kebutuhan'
+            : 'Jenis Usaha',
+      },
+      { id: 3, label: 'Cara Jualan' },
+      { id: 4, label: 'Pencatatan' },
+      { id: 5, label: 'Perangkat' },
+      { id: 6, label: 'Ringkasan' },
     ];
 
     let activeNumber = 1;
     if (currentStep === 1) activeNumber = 1;
-    else if (currentStep === 2 || currentStep === 'org') activeNumber = 2;
+    else if (currentStep === 2 || currentStep === 'org' || currentStep === 'special') activeNumber = 2;
     else if (currentStep === 3) activeNumber = 3;
     else if (currentStep === 4) activeNumber = 4;
     else if (currentStep === 5) activeNumber = 5;
+    else if (currentStep === 6) activeNumber = 6;
 
     return (
-      <div className="w-full max-w-2xl mx-auto mb-12">
+      <div className="w-full max-w-3xl mx-auto mb-12">
         <div className="flex items-center justify-between relative">
           <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 z-0" />
-          <div 
+          <div
             className="absolute top-1/2 left-0 h-1 bg-brand-600 -translate-y-1/2 z-0 transition-all duration-300"
-            style={{ width: `${((activeNumber - 1) / 4) * 100}%` }}
+            style={{ width: `${((activeNumber - 1) / 5) * 100}%` }}
           />
           {steps.map((s) => {
             const isCompleted = activeNumber > s.id;
@@ -235,13 +279,12 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
             return (
               <div key={s.id} className="relative z-10 flex flex-col items-center">
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors shadow-sm ${
-                    isCompleted
-                      ? 'bg-brand-600 text-white'
-                      : isCurrent
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-colors shadow-sm ${isCompleted
+                    ? 'bg-brand-600 text-white'
+                    : isCurrent
                       ? 'bg-brand-600 text-white ring-4 ring-brand-100'
                       : 'bg-white border-2 border-slate-300 text-slate-500'
-                  }`}
+                    }`}
                 >
                   {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : s.id}
                 </div>
@@ -260,14 +303,11 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Wizard Header */}
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <span className="text-xs uppercase font-bold tracking-widest text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
-          Sistem Wizard Pemilihan
-        </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-          Temukan Aplikasi Finansial Tepat Guna
+          Temukan Aplikasi Keuangan yang Sesuai untuk Anda
         </h1>
         <p className="text-slate-600 text-sm sm:text-base mt-2">
-          Ikuti beberapa pertanyaan terstruktur di bawah ini untuk mencocokkan sistem pencatatan dengan spesifikasi usaha Anda.
+          Jawab beberapa pertanyaan sederhana untuk menemukan aplikasi yang paling sesuai dengan kebutuhan Anda.
         </p>
       </div>
 
@@ -279,10 +319,10 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 1 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 1 dari 5</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Kategori Pengguna</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 1 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Untuk Siapa Aplikasi Ini?</h2>
               <p className="text-sm text-slate-600">
-                Pilih profil entitas Anda untuk menentukan alur kebutuhan fitur akuntansi.
+                Pilih yang paling sesuai dengan kebutuhan Anda saat ini.
               </p>
             </div>
 
@@ -308,7 +348,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
 
                     <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                      <span>Pilih Kategori</span>
+                      <span>Pilih Ini</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -322,10 +362,10 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 2 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 2 dari 5</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Jenis Usaha</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 2 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Apa Jenis Usaha Anda?</h2>
               <p className="text-sm text-slate-600">
-                Kategori terpilih: <span className="font-semibold text-brand-600">{getCategoryLabel()}</span>. Bagaimana aktivitas utama perputaran barang/jasa usaha Anda?
+                Pilihan sebelumnya: <span className="font-semibold text-brand-600">{getCategoryLabel()}</span>. Seperti apa kegiatan usaha Anda sehari-hari?
               </p>
             </div>
 
@@ -375,10 +415,10 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 3 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 3 dari 5</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Klasifikasi Usaha Dagang</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 3 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Bagaimana Cara Anda Berjualan?</h2>
               <p className="text-sm text-slate-600">
-                Pilih model operasional yang paling akurat menggambarkan transaksi harian Anda.
+                Pilih cara jualan yang paling mirip dengan kegiatan usaha Anda sehari-hari.
               </p>
             </div>
 
@@ -413,7 +453,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                    <span>Pilih & Lanjut ke Platform</span>
+                    <span>Pilih & Lanjut ke Cara Pencatatan</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
@@ -436,10 +476,10 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 'org' && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Alur Khusus Organisasi</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Jenis Organisasi</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Pilihan Organisasi</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Apa Jenis Organisasi Anda?</h2>
               <p className="text-sm text-slate-600">
-                Pilih bentuk tata kelola organisasi Anda untuk penyusunan pembukuan nirlaba yang transparan.
+                Pilih jenis organisasi Anda agar laporan keuangannya rapi dan mudah dipertanggungjawabkan.
               </p>
             </div>
 
@@ -460,7 +500,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                    <span>Lanjut ke Pilihan Platform</span>
+                    <span>Lanjut ke Cara Pencatatan</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
@@ -479,14 +519,130 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
           </div>
         )}
 
-        {/* ==================== TAHAP 4: PILIH PLATFORM ==================== */}
+        {/* ==================== ALUR KHUSUS: KEBUTUHAN KHUSUS ==================== */}
+        {currentStep === 'special' && (
+          <div className="space-y-6">
+            <div className="border-b border-slate-100 pb-4">
+              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">Kebutuhan Khusus</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Kebutuhan Apa yang Anda Cari?</h2>
+              <p className="text-sm text-slate-600">
+                Pilih jenis pencatatan khusus yang paling cocok dengan kegiatan Anda.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              {SPECIAL_NEED_TYPES.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleSelectSpecialNeed(item.id as SpecialNeedType)}
+                  className="p-6 text-left rounded-2xl border-2 border-slate-200 hover:border-purple-500 hover:bg-purple-50/20 hover:shadow-md transition-all group flex flex-col justify-between"
+                >
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base mb-2 group-hover:text-purple-700 transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-purple-700">
+                    <span>Lanjut ke Cara Pencatatan</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+              <button
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors w-fit"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Kembali ke Tahap 1</span>
+              </button>
+
+              <button
+                onClick={() => navigate('/kontak')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors w-fit"
+              >
+                <PhoneCall className="w-4 h-4" />
+                <span>Punya Kebutuhan Lain? Hubungi Kami</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAHAP 4: METODE PENCATATAN ==================== */}
         {currentStep === 4 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 4 dari 5</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Platform Aplikasi</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 4 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Cara Pencatatan Keuangan</h2>
               <p className="text-sm text-slate-600">
-                Pilih media perangkat di mana aplikasi keuangan ini akan dioperasikan sehari-hari.
+                Pilih cara mencatat uang masuk dan keluar yang paling nyaman untuk Anda.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+              {ACCOUNTING_METHODS.map((method) => (
+                <button
+                  key={method.id}
+                  onClick={() => handleSelectAccountingMethod(method.id as AccountingMethod)}
+                  className="p-6 text-left rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/20 hover:shadow-md transition-all group flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm mb-4">
+                      {method.id === 'cash_basis' ? '1' : '2'}
+                    </div>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 group-hover:text-brand-600 transition-colors">
+                      {method.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                      {method.description}
+                    </p>
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cocok Untuk:</span>
+                      <ul className="text-xs text-slate-600 space-y-1">
+                        {method.examples.map((ex, i) => (
+                          <li key={i} className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
+                            <span>{ex}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
+                    <span>Lanjut ke Pilihan Perangkat</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+              <button
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Kembali</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== TAHAP 5: PILIH PLATFORM ==================== */}
+        {currentStep === 5 && (
+          <div className="space-y-6">
+            <div className="border-b border-slate-100 pb-4">
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 5 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Perangkat yang Dipakai</h2>
+              <p className="text-sm text-slate-600">
+                Di mana Anda ingin memakai aplikasi keuangan ini sehari-hari?
               </p>
             </div>
 
@@ -532,23 +688,23 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
           </div>
         )}
 
-        {/* ==================== TAHAP 5: RINGKASAN PILIHAN & HASIL ==================== */}
-        {currentStep === 5 && (
+        {/* ==================== TAHAP 6: RINGKASAN PILIHAN & HASIL ==================== */}
+        {currentStep === 6 && (
           <div className="space-y-8">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 5 dari 5</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Ringkasan Pilihan & Pencarian</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 6 dari 6</span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">Ringkasan Pilihan Anda</h2>
               <p className="text-sm text-slate-600">
-                Berikut adalah ringkasan kriteria yang telah Anda tentukan.
+                Cek kembali pilihan Anda di bawah ini, lalu klik cari untuk melihat aplikasi yang cocok.
               </p>
             </div>
 
             {/* Summary Card */}
             <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Parameter Kebutuhan Anda:</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Pilihan Kebutuhan Anda:</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                  <span className="text-xs text-slate-500 block">Kategori Pengguna:</span>
+                  <span className="text-xs text-slate-500 block">Kategori:</span>
                   <span className="font-bold text-slate-800 text-base">{getCategoryLabel()}</span>
                 </div>
 
@@ -561,7 +717,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
 
                 {selectedClassification && (
                   <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs text-slate-500 block">Klasifikasi Usaha:</span>
+                    <span className="text-xs text-slate-500 block">Cara Berjualan:</span>
                     <span className="font-bold text-slate-800 text-base">{getClassificationLabel()}</span>
                   </div>
                 )}
@@ -573,8 +729,20 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
                 )}
 
-                <div className="bg-white p-4 rounded-xl border border-slate-200/80 sm:col-span-2">
-                  <span className="text-xs text-slate-500 block">Platform Aplikasi:</span>
+                {selectedSpecialNeed && (
+                  <div className="bg-white p-4 rounded-xl border border-slate-200/80">
+                    <span className="text-xs text-slate-500 block">Kebutuhan Khusus:</span>
+                    <span className="font-bold text-slate-800 text-base">{getSpecialNeedLabel()}</span>
+                  </div>
+                )}
+
+                <div className="bg-white p-4 rounded-xl border border-slate-200/80">
+                  <span className="text-xs text-slate-500 block">Cara Pencatatan:</span>
+                  <span className="font-bold text-slate-800 text-base">{getAccountingMethodLabel()}</span>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-slate-200/80">
+                  <span className="text-xs text-slate-500 block">Perangkat:</span>
                   <span className="font-bold text-slate-800 text-base">{getPlatformLabel()}</span>
                 </div>
               </div>
@@ -637,10 +805,10 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
                     <div className="max-w-md mx-auto space-y-2">
                       <h4 className="text-lg font-bold text-slate-900">
-                        Belum Ada Aplikasi yang Sesuai Kriteria Anda
+                        Belum Ada Aplikasi yang Cocok
                       </h4>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Saat ini kami belum memiliki aplikasi terbitan yang secara spesifik mencocokkan seluruh kombinasi kriteria yang Anda pilih. Kami tidak menampilkan aplikasi yang tidak cocok demi menjaga akurasi kebutuhan Anda.
+                        Saat ini kami belum punya aplikasi yang pas dengan semua pilihan Anda. Silakan hubungi kami agar kami bisa bantu carikan atau buatkan yang sesuai kebutuhan Anda.
                       </p>
                     </div>
                     <div className="pt-2">
@@ -662,3 +830,4 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
     </div>
   );
 };
+

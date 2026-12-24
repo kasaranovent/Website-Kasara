@@ -181,3 +181,4 @@ Untuk panduan lengkap setup database D1 lokal dan bucket R2 menggunakan Wrangler
 
 ## ⚖️ Lisensi & Etika Platform
 Platform Mashall Plan dibangun untuk tujuan pemberdayaan ekonomi dan kemandirian usaha. Tidak diperkenankan menyisipkan kode berbahaya, malware, atau klaim tidak berdasar ke dalam katalog aplikasi yang didistribusikan.
+

@@ -17,15 +17,15 @@ export const USER_CATEGORIES = [
   {
     id: 'pribadi',
     title: 'Keuangan Pribadi',
-    description: 'Catatan pengeluaran, tabungan, anggaran rumah tangga, dan pemantauan arus kas harian personal.',
+    description: 'Catat uang masuk, pengeluaran harian, tabungan, dan anggaran rumah tangga dengan mudah.',
     icon: User,
     badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     directToStep4: true,
   },
   {
     id: 'umkm',
-    title: 'UMKM',
-    description: 'Pencatatan kasir, stok sederhana, piutang pelanggan, dan laba-rugi untuk usaha mikro dan kecil.',
+    title: 'UMKM / Usaha Kecil',
+    description: 'Catat penjualan harian, stok barang, utang/bon pelanggan, dan hitung keuntungan usaha Anda.',
     icon: Store,
     badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
     directToStep2: true,
@@ -33,7 +33,7 @@ export const USER_CATEGORIES = [
   {
     id: 'perusahaan',
     title: 'Usaha Menengah & Perusahaan',
-    description: 'Sistem akuntansi terpadu, neraca, laporan arus kas komprehensif, multi-cabang, dan perpajakan dasar.',
+    description: 'Pembukuan lengkap untuk usaha yang sudah besar atau punya banyak cabang, termasuk laporan keuangan dan pajak.',
     icon: Building2,
     badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     directToStep2: true,
@@ -41,7 +41,7 @@ export const USER_CATEGORIES = [
   {
     id: 'yayasan',
     title: 'Yayasan & Organisasi',
-    description: 'Manajemen transparansi donasi, laporan per program, audit sosial, serta dana terikat & bebas.',
+    description: 'Catat sumbangan/donasi, pengeluaran tiap kegiatan, dan buat laporan keuangan yang jelas untuk pengurus maupun donatur.',
     icon: HeartHandshake,
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
     directToSpecialOrg: true,
@@ -49,7 +49,7 @@ export const USER_CATEGORIES = [
   {
     id: 'khusus',
     title: 'Kebutuhan Khusus',
-    description: 'Konsultasi arsitektur keuangan kustom atau kebutuhan spesifik yang memerlukan penyesuaian khusus.',
+    description: 'Untuk kebutuhan pengelolaan keuangan yang lebih spesifik, seperti anggaran proyek, perhitungan biaya produksi, pengelolaan sewa, atau sistem pembagian hasil.',
     icon: Wrench,
     badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
     directToContact: true,
@@ -59,22 +59,22 @@ export const USER_CATEGORIES = [
 export const BUSINESS_TYPES = [
   {
     id: 'dagang',
-    title: 'Usaha Dagang',
-    description: 'Membeli barang untuk dijual kembali tanpa merubah bentuk fisik secara signifikan.',
+    title: 'Usaha Dagang / Jualan',
+    description: 'Jualan barang atau makanan langsung ke pembeli, seperti warung, toko, atau kedai kuliner.',
     icon: ShoppingBag,
     toStep3: true,
   },
   {
     id: 'manufaktur',
-    title: 'Usaha Manufaktur',
-    description: 'Mengolah bahan baku mentah menjadi barang jadi melalui proses produksi terjadwal.',
+    title: 'Usaha Produksi / Pabrik',
+    description: 'Mengolah bahan mentah menjadi barang jadi secara rutin, seperti pabrik roti, konveksi, atau bengkel produksi.',
     icon: Factory,
     toStep4: true,
   },
   {
     id: 'jasa',
-    title: 'Usaha Jasa',
-    description: 'Menyediakan layanan keahlian, waktu, servis, atau keterampilan tanpa inventaris fisik utama.',
+    title: 'Usaha Jasa / Layanan',
+    description: 'Menawarkan layanan, keahlian, atau perbaikan tanpa jualan stok barang, seperti servis, laundry, atau salon.',
     icon: Briefcase,
     toStep4: true,
   },
@@ -83,15 +83,15 @@ export const BUSINESS_TYPES = [
 export const TRADE_CLASSIFICATIONS = [
   {
     id: 'dagang_murni',
-    title: 'Usaha Dagang Murni',
-    description: 'Contoh: Toko kelontong, minimarket, toko pakaian, toko kelontong elektronik, dan retail umum.',
-    examples: ['Toko Kelontong', 'Minimarket Retail', 'Toko Pakaian', 'Toko Komputer / HP'],
+    title: 'Jual Barang Langsung (Dagang Murni)',
+    description: 'Beli barang jadi dari pemasok, lalu langsung dijual kembali ke pembeli tanpa diolah lagi.',
+    examples: ['Toko Kelontong / Warung Sembako', 'Minimarket', 'Toko Pakaian', 'Toko HP / Elektronik'],
   },
   {
     id: 'semi_manufaktur',
-    title: 'Usaha Semi-Manufaktur & Dagang',
-    description: 'Usaha yang memproduksi makanan/produk sendiri lalu langsung menjualnya ke konsumen.',
-    examples: ['Penjual Nasi Goreng & Kuliner', 'Kedai Kopi / Roastery', 'Bakery Rumahan', 'Kerajinan Tangan'],
+    title: 'Olah Sendiri & Jual Langsung (Kuliner / Produk Sendiri)',
+    description: 'Beli bahan baku, dimasak atau dibuat sendiri, lalu langsung dijual ke pelanggan.',
+    examples: ['Warung Makan & Nasi Goreng', 'Kedai Kopi / Minuman', 'Toko Kue / Bakery Rumahan', 'Kerajinan Tangan'],
   },
 ] as const;
 
@@ -99,52 +99,92 @@ export const ORGANIZATION_TYPES = [
   {
     id: 'sosial',
     title: 'Yayasan Sosial',
-    description: 'Lembaga santunan yatim, panti asuhan, lembaga zakat/infaq/shadaqah, dan bantuan kemanusiaan.',
+    description: 'Panti asuhan, santunan yatim, lembaga zakat/infak/sedekah, dan kegiatan bantuan sosial.',
   },
   {
     id: 'kemasyarakatan',
-    title: 'Organisasi Kemasyarakatan (Ormas)',
-    description: 'Komunitas warga, perkumpulan peguyuban, yayasan nirlaba kemasyarakatan, dan kepemudaan.',
+    title: 'Organisasi Kemasyarakatan',
+    description: 'Komunitas warga, paguyuban, karang taruna, dan perkumpulan kemasyarakatan.',
   },
   {
     id: 'pendidikan',
     title: 'Organisasi Pendidikan',
-    description: 'Yayasan sekolah swasta, pesantren, lembaga bimbingan belajar non-profit, dan pusat pelatihan.',
+    description: 'Sekolah swasta, pesantren, lembaga kursus, dan tempat pelatihan.',
   },
   {
     id: 'lainnya',
     title: 'Organisasi Lainnya',
-    description: 'Klub minat khusus, asosiasi profesi, yayasan lingkungan hidup, dan lembaga keagamaan.',
+    description: 'Klub hobi, komunitas profesi, pengurus masjid/rumah ibadah, atau kegiatan lingkungan.',
+  },
+] as const;
+
+export const SPECIAL_NEED_TYPES = [
+  {
+    id: 'anggaran_proyek',
+    title: 'Anggaran Proyek',
+    description: 'Hitung rencana biaya, catatan pengeluaran, pembayaran bertahap, dan untung-rugi untuk setiap proyek.',
+  },
+  {
+    id: 'biaya_produksi',
+    title: 'Perhitungan Biaya Produksi',
+    description: 'Hitung modal bahan baku, upah pekerja, dan biaya lainnya agar harga jual pas dan tidak rugi.',
+  },
+  {
+    id: 'pengelolaan_sewa',
+    title: 'Pengelolaan Sewa',
+    description: 'Catat jadwal sewa tempat atau barang, tagihan bulanan, uang jaminan, dan pengingat jatuh tempo.',
+  },
+  {
+    id: 'pembagian_hasil',
+    title: 'Sistem Pembagian Hasil',
+    description: 'Catat pembagian untung usaha, komisi rekanan, atau bagi hasil dengan pemilik modal secara jelas.',
   },
 ] as const;
 
 export const PLATFORMS = [
   {
     id: 'android-offline',
-    title: 'Android Offline (.APK)',
-    description: 'Aplikasi Android yang dapat dioperasikan penuh tanpa membutuhkan koneksi internet. Database tersimpan di perangkat.',
+    title: 'Aplikasi HP Android (Tanpa Internet)',
+    description: 'Dipasang di HP Android dan tetap lancar dipakai walau tidak ada sinyal atau kuota internet. Data tersimpan aman di HP Anda.',
     icon: Smartphone,
     badgeColor: 'bg-emerald-100 text-emerald-800',
   },
   {
     id: 'desktop-offline',
-    title: 'Desktop Offline',
-    description: 'Aplikasi mandiri untuk PC Windows/Mac. Cocok untuk kasir statis atau kantor tanpa ketergantungan internet.',
+    title: 'Aplikasi Komputer / Laptop (Tanpa Internet)',
+    description: 'Dipasang di komputer atau laptop Windows/Mac. Cocok untuk meja kasir toko atau kantor tanpa perlu internet.',
     icon: Monitor,
     badgeColor: 'bg-blue-100 text-blue-800',
   },
   {
     id: 'website',
-    title: 'Website (Cloud)',
-    description: 'Aplikasi web modern yang dapat dibuka dari browser laptop, tablet, atau HP dari mana saja.',
+    title: 'Website (Buka lewat Browser)',
+    description: 'Langsung dibuka lewat browser HP, tablet, atau laptop dari mana saja asalkan ada internet.',
     icon: Globe,
     badgeColor: 'bg-purple-100 text-purple-800',
   },
   {
     id: 'offline-online',
-    title: 'Offline & Online (Hybrid Sync)',
-    description: 'Dapat mencatat transaksi saat offline dan secara cerdas melakukan sinkronisasi otomatis ketika tersambung ke jaringan.',
+    title: 'Bisa Offline & Online',
+    description: 'Tetap bisa dipakai mencatat saat tidak ada internet, dan data otomatis tersimpan online saat internet tersambung lagi.',
     icon: RefreshCw,
     badgeColor: 'bg-amber-100 text-amber-800',
+  },
+] as const;
+
+export const ACCOUNTING_METHODS = [
+  {
+    id: 'cash_basis',
+    title: 'Pencatatan Sederhana (Cash Basis)',
+    description:
+      'Uang baru dicatat saat benar-benar diterima atau dibayarkan. Sangat praktis, cepat, dan mudah dipahami tanpa perlu ilmu akuntansi.',
+    examples: ['Catat uang masuk & keluar setiap hari', 'Cocok untuk warung, toko kecil & keuangan pribadi', 'Langsung tahu sisa uang tunai atau saldo hari ini'],
+  },
+  {
+    id: 'accrual_basis',
+    title: 'Pencatatan Akrual (Accrual Basis)',
+    description:
+      'Transaksi langsung dicatat saat ada kesepakatan atau bon/tagihan, walaupun uangnya belum dibayar. Cocok jika sering ada bayar belakangan atau kredit.',
+    examples: ['Ada penjualan kredit / tempo & tagihan (bon)', 'Cocok untuk usaha berkembang, perusahaan & yayasan', 'Ingin laporan utang, piutang & keuntungan yang lebih rinci'],
   },
 ] as const;

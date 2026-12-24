@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://mashallplan.pages.dev/sitemap.xml
+Sitemap: https://kasara.pages.dev/sitemap.xml
+

@@ -1,24 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
-  Filter, 
   PlusCircle, 
   Edit, 
   Trash2, 
-  Globe, 
   CheckCircle, 
   FileEdit, 
   AlertCircle,
-  ExternalLink,
-  HardDrive
+  ExternalLink
 } from 'lucide-react';
 import { Application } from '../../types';
 import { api } from '../../lib/api';
-import { USER_CATEGORIES, PLATFORMS } from '../../lib/constants';
+import { USER_CATEGORIES } from '../../lib/constants';
 import { PlatformBadge } from '../../components/Badge';
 
 interface AdminAppsListProps {
-  setTab: (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'settings', editId?: string) => void;
+  setTab: (tab: 'dashboard' | 'apps' | 'app_form' | 'messages' | 'downloaders' | 'settings', editId?: string) => void;
   navigate: (path: string, param?: string) => void;
 }
 
@@ -37,7 +34,7 @@ export const AdminAppsList: React.FC<AdminAppsListProps> = ({ setTab, navigate }
     setLoading(true);
     try {
       const data = await api.getApplications({
-        status: statusFilter || undefined,
+        status: statusFilter || 'all',
         category: categoryFilter || undefined,
         search: search || undefined,
       });
@@ -95,9 +92,6 @@ export const AdminAppsList: React.FC<AdminAppsListProps> = ({ setTab, navigate }
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Manajemen Katalog Aplikasi
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Tambah, sunting informasi, kelola versi APK di Cloudflare R2, dan atur publikasi.
-          </p>
         </div>
 
         <button
@@ -308,3 +302,4 @@ export const AdminAppsList: React.FC<AdminAppsListProps> = ({ setTab, navigate }
     </div>
   );
 };
+

@@ -166,3 +166,4 @@ Agar fungsi backend serverless di Cloudflare Pages dapat berinteraksi dengan dat
   2. Klik **Set up a custom domain**.
   3. Masukkan nama domain Anda.
   4. Cloudflare akan mengatur routing DNS dan menerbitkan sertifikat HTTPS secara otomatis tanpa biaya tambahan dari Cloudflare.
+
