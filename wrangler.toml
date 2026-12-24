@@ -6,7 +6,7 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "mashall-plan-db"
-database_id = "mashall-plan-db-id"
+database_id = "ab0c3915-4b1c-4f74-a153-ae0a3375ace2"
 
 # Cloudflare R2 Bucket Binding
 [[r2_buckets]]
