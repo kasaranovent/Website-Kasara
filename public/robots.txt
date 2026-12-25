@@ -3,5 +3,5 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://kasara.pages.dev/sitemap.xml
+Sitemap: https://website-kasara.pages.dev/sitemap.xml
 

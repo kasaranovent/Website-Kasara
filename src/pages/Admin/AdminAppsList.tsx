@@ -276,7 +276,7 @@ export const AdminAppsList: React.FC<AdminAppsListProps> = ({ setTab, navigate }
             <div>
               <h3 className="text-lg font-bold text-slate-900">Konfirmasi Penghapusan</h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Apakah Anda yakin ingin menghapus aplikasi <strong>"{appToDelete.name}"</strong>? Seluruh riwayat versi dan berkas fisik APK di Cloudflare R2 akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.
+                Apakah Anda yakin ingin menghapus aplikasi <strong>"{appToDelete.name}"</strong>? Seluruh riwayat versi dan berkas fisik APK akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.
               </p>
             </div>
 

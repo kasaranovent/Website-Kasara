@@ -23,13 +23,14 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
   const [selectedPlatform, setSelectedPlatform] = useState<string>('');
   const [selectedConnection, setSelectedConnection] = useState<string>('');
 
-  const fetchCatalog = async () => {
+  const fetchCatalog = async (overrideSearch?: string) => {
     setLoading(true);
     try {
+      const effectiveSearch = overrideSearch !== undefined ? overrideSearch : searchQuery;
       const data = await api.getApplications({
         category: selectedCategory || undefined,
         platform: selectedPlatform || undefined,
-        search: searchQuery || undefined,
+        search: effectiveSearch || undefined,
         status: 'published',
       });
       const filtered = data.filter((app) => {
@@ -55,10 +56,14 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
   };
 
   const clearFilters = () => {
+    const onlySearchActive = !selectedCategory && !selectedPlatform && !selectedConnection && Boolean(searchQuery);
     setSelectedCategory('');
     setSelectedPlatform('');
     setSelectedConnection('');
     setSearchQuery('');
+    if (onlySearchActive) {
+      fetchCatalog('');
+    }
   };
 
   const hasActiveFilters = Boolean(selectedCategory || selectedPlatform || selectedConnection || searchQuery);

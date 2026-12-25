@@ -723,10 +723,23 @@ app.put('/apps/:id', requireAdmin, async (c) => {
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `).bind(
-    name, slug, short_description, full_description, icon_url,
-    category_id, business_type || null, business_classification || null, organization_type || null,
-    platform_id, is_offline, is_online, system_requirements,
-    status, featured, sort_order, id
+    name ?? null,
+    slug ?? null,
+    short_description ?? null,
+    full_description ?? null,
+    icon_url ?? null,
+    category_id ?? null,
+    business_type || null,
+    business_classification || null,
+    organization_type || null,
+    platform_id ?? null,
+    is_offline ?? null,
+    is_online ?? null,
+    system_requirements ?? null,
+    status ?? null,
+    featured ?? null,
+    sort_order ?? null,
+    id
   ).run();
 
   return c.json({ message: 'Aplikasi berhasil diperbarui' });
@@ -740,15 +753,23 @@ app.delete('/apps/:id', requireAdmin, async (c) => {
 
   const id = c.req.param('id');
 
-  // Find all file keys to clean from R2
+  // Find all file keys to clean from R2 or Backblaze B2
   const versions = await db.prepare('SELECT file_key FROM application_versions WHERE application_id = ?').bind(id).all<any>();
-  if (bucket && versions.results) {
+  if (versions.results) {
     for (const v of versions.results) {
       if (v.file_key && v.file_key !== 'web') {
-        try {
-          await bucket.delete(v.file_key);
-        } catch (e) {
-          console.error('Failed to delete file from R2:', v.file_key, e);
+        if (bucket) {
+          try {
+            await bucket.delete(v.file_key);
+          } catch (e) {
+            console.error('Failed to delete file from R2:', v.file_key, e);
+          }
+        } else if (isB2Configured(c.env)) {
+          try {
+            await b2DeleteFileByName(c.env, v.file_key);
+          } catch (e) {
+            console.error('Failed to delete file from Backblaze B2:', v.file_key, e);
+          }
         }
       }
     }

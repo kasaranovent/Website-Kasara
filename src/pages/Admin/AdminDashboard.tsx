@@ -142,10 +142,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = () => {
           <div className="text-3xl font-black text-slate-900">{stats?.totalDownloads ?? 0}</div>
         </div>
 
-        {/* R2 Storage */}
+        {/* File Storage */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Cloudflare R2</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Penyimpanan File</span>
             <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
               <HardDrive className="w-4 h-4" />
             </div>
