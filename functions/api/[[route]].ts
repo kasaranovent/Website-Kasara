@@ -74,8 +74,18 @@ async function calculateSha1(buffer: ArrayBuffer): Promise<string> {
 
 // --- BACKBLAZE B2 HELPERS ---
 
+function getB2Config(env: Env) {
+  return {
+    keyId: (env.B2_KEY_ID || '').trim(),
+    appKey: (env.B2_APP_KEY || '').trim(),
+    bucketId: (env.B2_BUCKET_ID || '').trim(),
+    bucketName: (env.B2_BUCKET_NAME || '').trim(),
+  };
+}
+
 function isB2Configured(env: Env): boolean {
-  return Boolean(env.B2_KEY_ID && env.B2_APP_KEY && env.B2_BUCKET_ID && env.B2_BUCKET_NAME);
+  const cfg = getB2Config(env);
+  return Boolean(cfg.keyId && cfg.appKey && cfg.bucketId && cfg.bucketName);
 }
 
 function encodeB2Path(fileKey: string): string {
@@ -87,7 +97,8 @@ async function b2Authorize(env: Env): Promise<{
   downloadUrl: string;
   authorizationToken: string;
 }> {
-  const basic = btoa(`${env.B2_KEY_ID}:${env.B2_APP_KEY}`);
+  const cfg = getB2Config(env);
+  const basic = btoa(`${cfg.keyId}:${cfg.appKey}`);
   const res = await fetch('https://api.backblazeb2.com/b2api/v2/b2_authorize_account', {
     method: 'GET',
     headers: { Authorization: `Basic ${basic}` },
@@ -110,6 +121,7 @@ async function b2UploadFile(
   buffer: ArrayBuffer,
   contentType: string
 ): Promise<void> {
+  const cfg = getB2Config(env);
   const auth = await b2Authorize(env);
   const urlRes = await fetch(`${auth.apiUrl}/b2api/v2/b2_get_upload_url`, {
     method: 'POST',
@@ -117,7 +129,7 @@ async function b2UploadFile(
       Authorization: auth.authorizationToken,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ bucketId: env.B2_BUCKET_ID }),
+    body: JSON.stringify({ bucketId: cfg.bucketId }),
   });
   if (!urlRes.ok) {
     const errText = await urlRes.text().catch(() => '');
@@ -143,8 +155,9 @@ async function b2UploadFile(
 }
 
 async function b2DownloadFile(env: Env, fileKey: string): Promise<Response> {
+  const cfg = getB2Config(env);
   const auth = await b2Authorize(env);
-  const url = `${auth.downloadUrl}/file/${encodeURIComponent(env.B2_BUCKET_NAME!)}/${encodeB2Path(fileKey)}`;
+  const url = `${auth.downloadUrl}/file/${encodeURIComponent(cfg.bucketName)}/${encodeB2Path(fileKey)}`;
   return fetch(url, {
     method: 'GET',
     headers: { Authorization: auth.authorizationToken },
@@ -152,6 +165,7 @@ async function b2DownloadFile(env: Env, fileKey: string): Promise<Response> {
 }
 
 async function b2DeleteFileByName(env: Env, fileKey: string): Promise<void> {
+  const cfg = getB2Config(env);
   const auth = await b2Authorize(env);
   const listRes = await fetch(`${auth.apiUrl}/b2api/v2/b2_list_file_versions`, {
     method: 'POST',
@@ -160,7 +174,7 @@ async function b2DeleteFileByName(env: Env, fileKey: string): Promise<void> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      bucketId: env.B2_BUCKET_ID,
+      bucketId: cfg.bucketId,
       startFileName: fileKey,
       prefix: fileKey,
       maxFileCount: 10,
