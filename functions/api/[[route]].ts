@@ -1207,8 +1207,8 @@ app.post('/downloaders', async (c) => {
   const appName = String(body.app_name || '').trim();
   const versionNumber = String(body.version_number || '').trim();
 
-  if (!appSlug) {
-    return c.json({ error: 'Aplikasi tidak valid.' }, 400);
+  if (!fullName || !whatsapp || !city || !email || !appSlug) {
+    return c.json({ error: 'Nama, Nomor WA, Kota, dan Gmail wajib diisi.' }, 400);
   }
 
   const id = `dl_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;

@@ -135,24 +135,21 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
     const city = dlCity.trim();
     const email = dlEmail.trim();
 
-    if (whatsapp && whatsapp.replace(/\D/g, '').length < 9) {
+    if (!name || !whatsapp || !city || !email) {
+      setDlError('Mohon lengkapi nama, nomor WhatsApp, kota, dan Gmail Anda.');
+      return;
+    }
+    if (whatsapp.replace(/\D/g, '').length < 9) {
       setDlError('Format nomor WhatsApp tidak valid (minimal 9 digit).');
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (email && !emailRegex.test(email)) {
+    if (!emailRegex.test(email)) {
       setDlError('Format alamat Gmail / email tidak valid.');
       return;
     }
 
     const targetVersion = pendingVersion;
-
-    // Jika semua kolom kosong, langsung unduh tanpa menyimpan baris kosong
-    if (!name && !whatsapp && !city && !email) {
-      setPendingVersion(null);
-      triggerActualDownload(targetVersion);
-      return;
-    }
 
     setDlSubmitting(true);
     try {
@@ -499,10 +496,6 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
             </div>
 
             <form onSubmit={handleDownloaderSubmit} className="p-6 space-y-4">
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Pengisian data di bawah bersifat opsional. Anda dapat mengisinya atau langsung menekan tombol <strong>Unduh APK</strong>.
-              </p>
-
               {dlError && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
@@ -512,12 +505,13 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Nama <span className="text-slate-400 font-normal normal-case">(Opsional)</span>
+                  Nama <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    required
                     placeholder="Contoh: Budi Santoso"
                     value={dlName}
                     onChange={(e) => setDlName(e.target.value)}
@@ -528,12 +522,13 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Nomor WhatsApp <span className="text-slate-400 font-normal normal-case">(Opsional)</span>
+                  Nomor WhatsApp <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
+                    required
                     placeholder="0812-3456-7890"
                     value={dlWhatsapp}
                     onChange={(e) => setDlWhatsapp(e.target.value)}
@@ -544,12 +539,13 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Kota <span className="text-slate-400 font-normal normal-case">(Opsional)</span>
+                  Kota <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    required
                     placeholder="Contoh: Makassar"
                     value={dlCity}
                     onChange={(e) => setDlCity(e.target.value)}
@@ -560,12 +556,13 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Gmail <span className="text-slate-400 font-normal normal-case">(Opsional)</span>
+                  Gmail <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
+                    required
                     placeholder="nama@gmail.com"
                     value={dlEmail}
                     onChange={(e) => setDlEmail(e.target.value)}
