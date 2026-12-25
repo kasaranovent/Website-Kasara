@@ -40,13 +40,23 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
           ) : null}
         </div>
 
-        {/* Title */}
-        <h3
-          onClick={() => onSelect(app)}
-          className="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors cursor-pointer mb-2 line-clamp-1"
-        >
-          {app.name}
-        </h3>
+        {/* Title & Optional App Icon */}
+        <div className="flex items-center gap-3 mb-2">
+          {app.icon_url && (
+            <img
+              src={app.icon_url}
+              alt={app.name}
+              onClick={() => onSelect(app)}
+              className="w-11 h-11 rounded-2xl object-cover border border-slate-200/80 shrink-0 cursor-pointer shadow-2xs"
+            />
+          )}
+          <h3
+            onClick={() => onSelect(app)}
+            className="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors cursor-pointer line-clamp-1"
+          >
+            {app.name}
+          </h3>
+        </div>
 
         {/* Short Description */}
         <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-4">

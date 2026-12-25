@@ -4,7 +4,9 @@ import {
   Upload, 
   CheckCircle, 
   AlertCircle,
-  Globe
+  Globe,
+  Image as ImageIcon,
+  Trash2
 } from 'lucide-react';
 import { 
   Application, 
@@ -37,6 +39,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
     slug: '',
     short_description: '',
     full_description: '',
+    icon_url: '',
     category_id: 'cat_umkm',
     category_slug: 'umkm' as UserCategory,
     business_type: '' as BusinessType | '',
@@ -82,6 +85,7 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
           slug: app.slug,
           short_description: app.short_description,
           full_description: app.full_description,
+          icon_url: app.icon_url || '',
           category_id: app.category_id,
           category_slug: (app.category_slug || 'umkm') as UserCategory,
           business_type: (app.business_type || '') as BusinessType | '',
@@ -120,6 +124,41 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       name,
       slug: !isEditing ? autoSlug : prev.slug,
     }));
+  };
+
+  // Resize & encode chosen app icon image (max 256x256 PNG data URL)
+  const handleIconFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setErrorMsg('Pilih file gambar yang valid (PNG, JPG, atau WebP).');
+      return;
+    }
+    setErrorMsg(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Center-crop to square
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        setFormData((prev) => ({ ...prev, icon_url: dataUrl }));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleCategoryChange = (slug: UserCategory) => {
@@ -354,6 +393,44 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
               onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm font-mono text-xs"
             />
+          </div>
+        </div>
+
+        {/* App Icon Upload */}
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+            {formData.icon_url ? (
+              <img
+                src={formData.icon_url}
+                alt="Pratinjau Ikon Aplikasi"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <ImageIcon className="w-7 h-7 text-slate-300" />
+            )}
+          </div>
+          <div className="flex-1 space-y-2">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Ikon / Logo Aplikasi <span className="text-slate-400 font-normal normal-case">(Opsional, PNG/JPG/WebP)</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleIconFileChange}
+                className="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+              />
+              {formData.icon_url && (
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, icon_url: '' }))}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Hapus Ikon</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
