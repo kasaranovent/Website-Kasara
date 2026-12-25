@@ -518,6 +518,8 @@ export const api = {
     business_type?: string;
     business_classification?: string;
     organization_type?: string;
+    special_need?: string;
+    accounting_method?: string;
     status?: string;
     search?: string;
   } = {}): Promise<Application[]> {
@@ -527,6 +529,8 @@ export const api = {
     if (params.business_type) searchParams.set('business_type', params.business_type);
     if (params.business_classification) searchParams.set('business_classification', params.business_classification);
     if (params.organization_type) searchParams.set('organization_type', params.organization_type);
+    if (params.special_need) searchParams.set('special_need', params.special_need);
+    if (params.accounting_method) searchParams.set('accounting_method', params.accounting_method);
     if (params.status) searchParams.set('status', params.status);
     if (params.search) searchParams.set('search', params.search);
 
@@ -546,6 +550,16 @@ export const api = {
           if (params.business_type && app.business_type !== params.business_type) return false;
           if (params.business_classification && app.business_classification !== params.business_classification) return false;
           if (params.organization_type && app.organization_type !== params.organization_type) return false;
+          if (params.special_need && app.special_need !== params.special_need) return false;
+          if (
+            params.accounting_method &&
+            params.accounting_method !== 'both' &&
+            app.accounting_method &&
+            app.accounting_method !== 'both' &&
+            app.accounting_method !== params.accounting_method
+          ) {
+            return false;
+          }
           if (params.search) {
             const q = params.search.toLowerCase();
             const matchName = app.name.toLowerCase().includes(q);

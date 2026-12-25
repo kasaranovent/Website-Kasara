@@ -14,6 +14,8 @@ import {
   BusinessType, 
   BusinessClassification, 
   OrganizationType, 
+  SpecialNeedType,
+  AccountingMethod,
   PlatformType 
 } from '../../types';
 import { 
@@ -21,6 +23,7 @@ import {
   BUSINESS_TYPES, 
   TRADE_CLASSIFICATIONS, 
   ORGANIZATION_TYPES, 
+  SPECIAL_NEED_TYPES,
   PLATFORMS 
 } from '../../lib/constants';
 import { api } from '../../lib/api';
@@ -45,6 +48,8 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
     business_type: '' as BusinessType | '',
     business_classification: '' as BusinessClassification | '',
     organization_type: '' as OrganizationType | '',
+    special_need: '' as SpecialNeedType | '',
+    accounting_method: 'cash_basis' as AccountingMethod | 'both',
     platform_id: 'plat_android',
     platform_slug: 'android-offline' as PlatformType,
     is_offline: 1,
@@ -91,6 +96,8 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
           business_type: (app.business_type || '') as BusinessType | '',
           business_classification: (app.business_classification || '') as BusinessClassification | '',
           organization_type: (app.organization_type || '') as OrganizationType | '',
+          special_need: (app.special_need || '') as SpecialNeedType | '',
+          accounting_method: (app.accounting_method || 'cash_basis') as AccountingMethod | 'both',
           platform_id: app.platform_id,
           platform_slug: (app.platform_slug || 'android-offline') as PlatformType,
           is_offline: app.is_offline ? 1 : 0,
@@ -171,6 +178,8 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       business_type: slug === 'umkm' || slug === 'perusahaan' ? prev.business_type : '',
       business_classification: slug === 'umkm' || slug === 'perusahaan' ? prev.business_classification : '',
       organization_type: slug === 'yayasan' ? prev.organization_type : '',
+      special_need: slug === 'khusus' ? prev.special_need : '',
+      accounting_method: slug === 'pribadi' ? 'cash_basis' : prev.accounting_method,
     }));
   };
 
@@ -223,6 +232,8 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
       business_type: formData.business_type ? (formData.business_type as BusinessType) : null,
       business_classification: formData.business_classification ? (formData.business_classification as BusinessClassification) : null,
       organization_type: formData.organization_type ? (formData.organization_type as OrganizationType) : null,
+      special_need: formData.special_need ? (formData.special_need as SpecialNeedType) : null,
+      accounting_method: formData.accounting_method,
     };
 
     try {
@@ -504,6 +515,24 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
               ))}
             </select>
           </div>
+
+          {/* Accounting Method (Metode Pencatatan) */}
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Metode Pencatatan Keuangan
+            </label>
+            <select
+              value={formData.accounting_method}
+              onChange={(e) =>
+                setFormData({ ...formData, accounting_method: e.target.value as AccountingMethod | 'both' })
+              }
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
+            >
+              <option value="cash_basis">Pencatatan Sederhana (Cash Basis)</option>
+              <option value="accrual_basis">Pencatatan Akrual (Akrual Basis)</option>
+              <option value="both">Keduanya (Cash Basis & Akrual Basis)</option>
+            </select>
+          </div>
         </div>
 
         {/* Conditional Fields based on Category */}
@@ -563,6 +592,26 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
               {ORGANIZATION_TYPES.map((org) => (
                 <option key={org.id} value={org.id}>
                   {org.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {formData.category_slug === 'khusus' && (
+          <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-100">
+            <label className="block text-xs font-bold text-purple-900 uppercase tracking-wider mb-1">
+              Jenis Kebutuhan Khusus
+            </label>
+            <select
+              value={formData.special_need}
+              onChange={(e) => setFormData({ ...formData, special_need: e.target.value as SpecialNeedType })}
+              className="w-full px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-medium"
+            >
+              <option value="">Pilih Kebutuhan Khusus...</option>
+              {SPECIAL_NEED_TYPES.map((sp) => (
+                <option key={sp.id} value={sp.id}>
+                  {sp.title}
                 </option>
               ))}
             </select>

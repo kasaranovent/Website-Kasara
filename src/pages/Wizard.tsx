@@ -190,6 +190,8 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         business_type: selectedBusinessType || undefined,
         business_classification: selectedClassification || undefined,
         organization_type: selectedOrgType || undefined,
+        special_need: selectedSpecialNeed || undefined,
+        accounting_method: selectedAccountingMethod || undefined,
         status: 'published',
       });
 

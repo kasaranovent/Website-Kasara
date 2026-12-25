@@ -58,6 +58,7 @@ export interface Application {
   business_type?: BusinessType | null;
   business_classification?: BusinessClassification | null;
   organization_type?: OrganizationType | null;
+  special_need?: SpecialNeedType | null;
   platform_id: string;
   platform_slug?: PlatformType;
   platform_name?: string;

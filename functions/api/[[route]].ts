@@ -498,6 +498,8 @@ app.get('/apps', async (c) => {
     business_type,
     business_classification,
     organization_type,
+    special_need,
+    accounting_method,
     status,
     search,
   } = c.req.query();
@@ -547,6 +549,16 @@ app.get('/apps', async (c) => {
   if (organization_type) {
     query += ' AND a.organization_type = ?';
     params.push(organization_type);
+  }
+
+  if (special_need) {
+    query += ' AND a.special_need = ?';
+    params.push(special_need);
+  }
+
+  if (accounting_method && accounting_method !== 'both') {
+    query += " AND (a.accounting_method IS NULL OR a.accounting_method = '' OR a.accounting_method = 'both' OR a.accounting_method = ?)";
+    params.push(accounting_method);
   }
 
   if (search) {
@@ -630,6 +642,8 @@ app.post('/apps', requireAdmin, async (c) => {
     business_type,
     business_classification,
     organization_type,
+    special_need,
+    accounting_method = 'cash_basis',
     platform_id,
     is_offline = 1,
     is_online = 0,
@@ -655,11 +669,13 @@ app.post('/apps', requireAdmin, async (c) => {
     INSERT INTO applications (
       id, name, slug, short_description, full_description, icon_url,
       category_id, business_type, business_classification, organization_type,
+      special_need, accounting_method,
       platform_id, is_offline, is_online, system_requirements, status, featured, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
     appId, name, slug, short_description, full_description || short_description, icon_url || null,
     category_id, business_type || null, business_classification || null, organization_type || null,
+    special_need || null, accounting_method || 'cash_basis',
     platform_id, is_offline ? 1 : 0, is_online ? 1 : 0, system_requirements || 'Android 7.0+ atau browser modern',
     status, featured ? 1 : 0, sort_order || 0
   ).run();
@@ -685,6 +701,8 @@ app.put('/apps/:id', requireAdmin, async (c) => {
     business_type,
     business_classification,
     organization_type,
+    special_need,
+    accounting_method,
     platform_id,
     is_offline,
     is_online,
@@ -713,6 +731,8 @@ app.put('/apps/:id', requireAdmin, async (c) => {
       business_type = ?,
       business_classification = ?,
       organization_type = ?,
+      special_need = ?,
+      accounting_method = COALESCE(?, accounting_method),
       platform_id = COALESCE(?, platform_id),
       is_offline = COALESCE(?, is_offline),
       is_online = COALESCE(?, is_online),
@@ -732,6 +752,8 @@ app.put('/apps/:id', requireAdmin, async (c) => {
     business_type || null,
     business_classification || null,
     organization_type || null,
+    special_need || null,
+    accounting_method ?? null,
     platform_id ?? null,
     is_offline ?? null,
     is_online ?? null,
