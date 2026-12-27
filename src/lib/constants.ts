@@ -176,15 +176,29 @@ export const ACCOUNTING_METHODS = [
   {
     id: 'cash_basis',
     title: 'Pencatatan Sederhana (Cash Basis)',
+    badge: 'Paling Praktis',
     description:
-      'Uang baru dicatat saat benar-benar diterima atau dibayarkan. Sangat praktis, cepat, dan mudah dipahami tanpa perlu ilmu akuntansi.',
-    examples: ['Catat uang masuk & keluar setiap hari', 'Cocok untuk warung, toko kecil & keuangan pribadi', 'Langsung tahu sisa uang tunai atau saldo hari ini'],
+      'Uang baru dicatat saat benar-benar diterima atau dibayarkan. Praktis, cepat, dan mudah dipahami tanpa perlu ilmu akuntansi.',
+    exampleCase:
+      'Contoh: Pelanggan bayar tunai / QRIS Rp50.000 hari ini → langsung dicatat sebagai pemasukan hari ini.',
+    examples: [
+      'Catat uang masuk & keluar setiap hari',
+      'Cocok untuk warung, toko kecil & UMKM harian',
+      'Langsung tahu sisa uang tunai atau saldo hari ini',
+    ],
   },
   {
     id: 'accrual_basis',
     title: 'Pencatatan Akrual (Accrual Basis)',
+    badge: 'Laporan Lengkap',
     description:
-      'Transaksi langsung dicatat saat ada kesepakatan atau bon/tagihan, walaupun uangnya belum dibayar. Cocok jika sering ada bayar belakangan atau kredit.',
-    examples: ['Ada penjualan kredit / tempo & tagihan (bon)', 'Cocok untuk usaha berkembang, perusahaan & yayasan', 'Ingin laporan utang, piutang & keuntungan yang lebih rinci'],
+      'Transaksi langsung dicatat saat ada kesepakatan atau nota/tagihan, walau uangnya belum dibayar. Cocok jika sering ada tempo atau kredit.',
+    exampleCase:
+      'Contoh: Barang dikirim hari ini tapi dibayar bulan depan → tetap langsung tercatat sebagai piutang hari ini.',
+    examples: [
+      'Ada penjualan kredit / tempo & tagihan (bon)',
+      'Cocok untuk usaha berkembang, perusahaan & yayasan',
+      'Ingin laporan utang, piutang & keuntungan yang lebih rinci',
+    ],
   },
 ] as const;

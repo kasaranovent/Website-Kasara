@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, RefreshCw, Trash2, MessageCircle, Search, Mail, MapPin } from 'lucide-react';
+import { Users, RefreshCw, Trash2, MessageCircle, Search, Mail, MapPin, FileSpreadsheet } from 'lucide-react';
 import { AppDownloader } from '../../types';
 import { api } from '../../lib/api';
 
@@ -9,6 +9,13 @@ const formatWaNumber = (raw: string): string => {
   if (digits.startsWith('62')) return digits;
   return '62' + digits;
 };
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 export const AdminDownloaders: React.FC = () => {
   const [downloaders, setDownloaders] = useState<AppDownloader[]>([]);
@@ -53,6 +60,73 @@ export const AdminDownloaders: React.FC = () => {
     );
   });
 
+  const handleExportExcel = () => {
+    if (filtered.length === 0) return;
+
+    const rowsHtml = filtered
+      .map((item, index) => {
+        const tanggal = new Date(item.downloaded_at).toLocaleString('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHtml(item.full_name || '-')}</td>
+            <td style="mso-number-format:'\\@';">${escapeHtml(item.whatsapp || '-')}</td>
+            <td>${escapeHtml(item.city || '-')}</td>
+            <td>${escapeHtml(item.email || '-')}</td>
+            <td>${escapeHtml(item.app_name || '-')}</td>
+            <td>${escapeHtml(item.version_number ? `v${item.version_number}` : '-')}</td>
+            <td>${escapeHtml(tanggal)}</td>
+          </tr>`;
+      })
+      .join('');
+
+    const html = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+    th { background-color: #1e293b; color: #ffffff; font-weight: bold; border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+    td { border: 1px solid #cbd5e1; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama</th>
+        <th>Nomor WA</th>
+        <th>Kota</th>
+        <th>Gmail</th>
+        <th>Aplikasi</th>
+        <th>Versi</th>
+        <th>Tanggal Unduh</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+    const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `data-pengunduh-kasara-${dateStamp}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -60,13 +134,26 @@ export const AdminDownloaders: React.FC = () => {
           Data Pengunduh APK
         </h1>
 
-        <button
-          onClick={fetchDownloaders}
-          className="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition-colors w-fit"
-          title="Refresh Data"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={filtered.length === 0}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Export Excel</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={fetchDownloaders}
+            className="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 transition-colors w-fit"
+            title="Refresh Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Search Bar & Count */}

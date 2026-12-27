@@ -49,14 +49,6 @@ const saveLastDownloaderProfile = (profile: {
   } catch { /* ignore */ }
 };
 
-const loadLocalDownloads = (): Array<{ app_slug: string }> => {
-  try {
-    const raw = localStorage.getItem(LOCAL_DOWNLOADS_DB_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch { /* ignore */ }
-  return [];
-};
-
 const loadLocalContactMessages = (): ContactMessage[] => {
   try {
     const raw = localStorage.getItem(LOCAL_CONTACT_MESSAGES_KEY);
@@ -539,8 +531,8 @@ export const api = {
       return data.applications;
     } catch (err: any) {
       if (!shouldUseLocalFallback(err)) throw err;
-      // Filter from local store and attach real recorded download counts
-      const localDownloads = loadLocalDownloads();
+      // Filter from local store and attach real recorded downloader counts
+      const localDownloaders = loadLocalDownloaders();
       return localAppsState
         .filter((app) => {
           if (params.status && params.status !== 'all' && app.status !== params.status) return false;
@@ -570,7 +562,7 @@ export const api = {
         })
         .map((app) => ({
           ...app,
-          download_count: localDownloads.filter((d) => d.app_slug === app.slug).length,
+          download_count: localDownloaders.filter((d) => d.app_slug === app.slug).length,
         }));
     }
   },
@@ -846,14 +838,14 @@ export const api = {
       const total = localAppsState.length;
       const published = localAppsState.filter(a => a.status === 'published').length;
       const msgs = loadLocalContactMessages();
-      const localDownloads = loadLocalDownloads();
+      const localDownloaders = loadLocalDownloaders();
       return {
         totalApps: total,
         publishedApps: published,
         draftApps: total - published,
         totalVersions: localAppsState.reduce((sum, a) => sum + (a.versions?.length || (a.latest_version ? 1 : 0)), 0),
         totalStorageBytes: 98500000,
-        totalDownloads: localDownloads.length,
+        totalDownloads: localDownloaders.length,
         unreadMessages: msgs.filter(m => m.status === 'unread').length,
       };
     }

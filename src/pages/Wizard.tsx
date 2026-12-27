@@ -6,7 +6,10 @@ import {
   Search,
   AlertCircle,
   PhoneCall,
-  RotateCcw
+  RotateCcw,
+  Banknote,
+  FileText,
+  Sparkles
 } from 'lucide-react';
 import {
   UserCategory,
@@ -581,52 +584,124 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
               <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 4 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Cara Pencatatan Keuangan</h2>
-              <p className="text-sm text-slate-600">
-                Pilih cara mencatat uang masuk dan keluar yang paling nyaman untuk Anda.
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
+                Pilih Cara Pencatatan Keuangan
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Pilih cara mencatat uang masuk dan keluar yang paling sesuai dengan kebiasaan usaha Anda.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-              {ACCOUNTING_METHODS.map((method) => (
-                <button
-                  key={method.id}
-                  onClick={() => handleSelectAccountingMethod(method.id as AccountingMethod)}
-                  className="p-6 text-left rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/20 hover:shadow-md transition-all group flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm mb-4">
-                      {method.id === 'cash_basis' ? '1' : '2'}
-                    </div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2 group-hover:text-brand-600 transition-colors">
-                      {method.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
-                      {method.description}
-                    </p>
-                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cocok Untuk:</span>
-                      <ul className="text-xs text-slate-600 space-y-1">
-                        {method.examples.map((ex, i) => (
-                          <li key={i} className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
-                            <span>{ex}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+              {ACCOUNTING_METHODS.map((method) => {
+                const isCash = method.id === 'cash_basis';
+                const Icon = isCash ? Banknote : FileText;
+                return (
+                  <button
+                    key={method.id}
+                    type="button"
+                    onClick={() => handleSelectAccountingMethod(method.id as AccountingMethod)}
+                    className={`p-6 sm:p-7 text-left rounded-3xl border-2 bg-white transition-all duration-200 group flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg ${
+                      isCash
+                        ? 'border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/20'
+                        : 'border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/20'
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      {/* Header Icon + Pill Badge */}
+                      <div className="flex items-center justify-between gap-3">
+                        <div
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs transition-colors ${
+                            isCash
+                              ? 'bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white'
+                              : 'bg-indigo-100 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white'
+                          }`}
+                        >
+                          <Icon className="w-6 h-6" />
+                        </div>
+                        <span
+                          className={`text-[11px] font-bold px-3 py-1 rounded-full ${
+                            isCash
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          }`}
+                        >
+                          {method.badge}
+                        </span>
+                      </div>
 
-                  <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                    <span>Lanjut ke Pilihan Perangkat</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </button>
-              ))}
+                      {/* Title & Description */}
+                      <div>
+                        <h3
+                          className={`font-extrabold text-slate-900 text-lg sm:text-xl mb-1.5 transition-colors ${
+                            isCash ? 'group-hover:text-emerald-700' : 'group-hover:text-indigo-700'
+                          }`}
+                        >
+                          {method.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {method.description}
+                        </p>
+                      </div>
+
+                      {/* Concrete Example Box */}
+                      <div
+                        className={`p-3.5 rounded-2xl text-xs leading-relaxed border ${
+                          isCash
+                            ? 'bg-emerald-50/60 border-emerald-100 text-emerald-900'
+                            : 'bg-indigo-50/60 border-indigo-100 text-indigo-900'
+                        }`}
+                      >
+                        {method.exampleCase}
+                      </div>
+
+                      {/* Suitable For List */}
+                      <div className="space-y-2 pt-2 border-t border-slate-100">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                          Cocok Untuk:
+                        </span>
+                        <ul className="text-xs text-slate-600 space-y-2">
+                          {method.examples.map((ex, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <CheckCircle2
+                                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                                  isCash ? 'text-emerald-500' : 'text-indigo-500'
+                                }`}
+                              />
+                              <span>{ex}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    {/* Prominent CTA Footer */}
+                    <div
+                      className={`mt-6 w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+                        isCash
+                          ? 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white'
+                          : 'bg-indigo-50 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white'
+                      }`}
+                    >
+                      <span>{isCash ? 'Pilih Pencatatan Sederhana' : 'Pilih Pencatatan Akrual'}</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Beginner Tip */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+              <Sparkles className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <span>
+                <strong>Tips:</strong> Jika belum yakin memilih yang mana dan transaksi Anda sebagian besar tunai atau transfer langsung, pilih <strong>Pencatatan Sederhana (Cash Basis)</strong>.
+              </span>
             </div>
 
             <div className="pt-4 flex items-center justify-between border-t border-slate-100">
               <button
+                type="button"
                 onClick={handleBack}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >

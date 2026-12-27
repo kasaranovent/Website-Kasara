@@ -508,7 +508,7 @@ app.get('/apps', async (c) => {
     SELECT a.*, 
            c.name as category_name, c.slug as category_slug,
            p.name as platform_name, p.slug as platform_slug,
-           (SELECT COUNT(*) FROM download_logs WHERE application_id = a.id) as download_count
+           (SELECT COUNT(*) FROM app_downloaders WHERE app_slug = a.slug) as download_count
     FROM applications a
     LEFT JOIN application_categories c ON a.category_id = c.id
     LEFT JOIN application_platforms p ON a.platform_id = p.id
@@ -598,7 +598,7 @@ app.get('/apps/:slug', async (c) => {
     SELECT a.*, 
            c.name as category_name, c.slug as category_slug,
            p.name as platform_name, p.slug as platform_slug,
-           (SELECT COUNT(*) FROM download_logs WHERE application_id = a.id) as download_count
+           (SELECT COUNT(*) FROM app_downloaders WHERE app_slug = a.slug) as download_count
     FROM applications a
     LEFT JOIN application_categories c ON a.category_id = c.id
     LEFT JOIN application_platforms p ON a.platform_id = p.id
@@ -1219,7 +1219,7 @@ app.get('/admin/stats', requireAdmin, async (c) => {
     FROM application_versions
   `).first<any>();
 
-  const downloadsCount = await db.prepare('SELECT COUNT(*) as total FROM download_logs').first<any>();
+  const downloadsCount = await db.prepare('SELECT COUNT(*) as total FROM app_downloaders').first<any>();
   const unreadCount = await db.prepare("SELECT COUNT(*) as total FROM contact_messages WHERE status = 'unread'").first<any>();
 
   return c.json({
