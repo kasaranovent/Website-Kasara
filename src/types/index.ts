@@ -51,6 +51,9 @@ export interface Application {
   slug: string;
   short_description: string;
   full_description: string;
+  name_en?: string | null;
+  short_description_en?: string | null;
+  full_description_en?: string | null;
   icon_url?: string;
   category_id: string;
   category_slug?: UserCategory;

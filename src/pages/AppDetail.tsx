@@ -220,6 +220,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
   const latest = app.latest_version;
   const isWeb = app.platform_slug === 'website';
+  const displayName = (isEn && app.name_en?.trim()) || app.name;
+  const displayShortDesc = (isEn && app.short_description_en?.trim()) || app.short_description;
+  const displayFullDesc = (isEn && app.full_description_en?.trim()) || app.full_description;
 
   const renderAppIcon = () => {
     if (app.icon_url) {
@@ -291,11 +294,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                {app.name}
+                {displayName}
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                {app.short_description}
+                {displayShortDesc}
               </p>
             </div>
           </div>
@@ -453,7 +456,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
               </h2>
               {!showFullDesc && (
                 <p className="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
-                  {app.full_description || app.short_description}
+                  {displayFullDesc || displayShortDesc}
                 </p>
               )}
             </div>
@@ -476,7 +479,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
         {showFullDesc && (
           <div className="mt-5 pt-5 border-t border-slate-100 space-y-6">
             <div className="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
-              {app.full_description}
+              {displayFullDesc}
             </div>
 
             {app.versions && app.versions.length > 0 && (

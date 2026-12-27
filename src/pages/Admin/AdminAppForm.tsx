@@ -42,6 +42,9 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
     slug: '',
     short_description: '',
     full_description: '',
+    name_en: '',
+    short_description_en: '',
+    full_description_en: '',
     icon_url: '',
     category_id: 'cat_umkm',
     category_slug: 'umkm' as UserCategory,
@@ -90,6 +93,9 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
           slug: app.slug,
           short_description: app.short_description,
           full_description: app.full_description,
+          name_en: app.name_en || '',
+          short_description_en: app.short_description_en || '',
+          full_description_en: app.full_description_en || '',
           icon_url: app.icon_url || '',
           category_id: app.category_id,
           category_slug: (app.category_slug || 'umkm') as UserCategory,
@@ -472,6 +478,55 @@ export const AdminAppForm: React.FC<AdminAppFormProps> = ({ appId, setTab }) => 
             onChange={(e) => setFormData({ ...formData, full_description: e.target.value })}
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 text-sm"
           />
+        </div>
+
+        {/* Optional English Translation Fields */}
+        <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-4">
+          <div className="flex items-center gap-2">
+            <Globe className="w-4 h-4 text-brand-600" />
+            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              Versi Bahasa Inggris (Opsional — tampil saat pengunjung memilih EN)
+            </h3>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Nama Aplikasi (English)
+            </label>
+            <input
+              type="text"
+              placeholder="Example: Family Cashbook"
+              value={formData.name_en}
+              onChange={(e) => setFormData({ ...formData, name_en: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Deskripsi Singkat (English)
+            </label>
+            <input
+              type="text"
+              placeholder="Practical Android app for recording and managing family finances."
+              value={formData.short_description_en}
+              onChange={(e) => setFormData({ ...formData, short_description_en: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Deskripsi Lengkap (English)
+            </label>
+            <textarea
+              rows={4}
+              placeholder="Describe the key features, workflow, and benefits of the app in English..."
+              value={formData.full_description_en}
+              onChange={(e) => setFormData({ ...formData, full_description_en: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 text-sm"
+            />
+          </div>
         </div>
 
         {/* Categories & Classifications */}

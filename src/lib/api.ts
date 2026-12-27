@@ -554,8 +554,10 @@ export const api = {
           }
           if (params.search) {
             const q = params.search.toLowerCase();
-            const matchName = app.name.toLowerCase().includes(q);
-            const matchDesc = app.short_description.toLowerCase().includes(q);
+            const matchName = app.name.toLowerCase().includes(q) || (app.name_en || '').toLowerCase().includes(q);
+            const matchDesc =
+              app.short_description.toLowerCase().includes(q) ||
+              (app.short_description_en || '').toLowerCase().includes(q);
             if (!matchName && !matchDesc) return false;
           }
           return true;

@@ -18,6 +18,8 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
   const { lang, isEn } = useLanguage();
   const latest = app.latest_version;
   const isWeb = app.platform_slug === 'website';
+  const displayName = (isEn && app.name_en?.trim()) || app.name;
+  const displayShortDesc = (isEn && app.short_description_en?.trim()) || app.short_description;
 
   const formatFileSize = (bytes?: number) => {
     if (!bytes || bytes === 0) return null;
@@ -52,7 +54,7 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
           {app.icon_url && (
             <img
               src={app.icon_url}
-              alt={app.name}
+              alt={displayName}
               onClick={() => onSelect(app)}
               className="w-11 h-11 rounded-2xl object-cover border border-slate-200/80 shrink-0 cursor-pointer shadow-2xs"
             />
@@ -61,13 +63,13 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
             onClick={() => onSelect(app)}
             className="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors cursor-pointer line-clamp-1"
           >
-            {app.name}
+            {displayName}
           </h3>
         </div>
 
         {/* Short Description */}
         <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed mb-4">
-          {app.short_description}
+          {displayShortDesc}
         </p>
 
         {/* Target Category info */}

@@ -562,8 +562,8 @@ app.get('/apps', async (c) => {
   }
 
   if (search) {
-    query += ' AND (a.name LIKE ? OR a.short_description LIKE ?)';
-    params.push(`%${search}%`, `%${search}%`);
+    query += ' AND (a.name LIKE ? OR a.short_description LIKE ? OR a.name_en LIKE ? OR a.short_description_en LIKE ?)';
+    params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
   }
 
   query += ' ORDER BY a.featured DESC, a.sort_order ASC, a.created_at DESC';
@@ -637,6 +637,9 @@ app.post('/apps', requireAdmin, async (c) => {
     slug,
     short_description,
     full_description,
+    name_en,
+    short_description_en,
+    full_description_en,
     icon_url,
     category_id,
     business_type,
@@ -667,13 +670,15 @@ app.post('/apps', requireAdmin, async (c) => {
 
   await db.prepare(`
     INSERT INTO applications (
-      id, name, slug, short_description, full_description, icon_url,
+      id, name, slug, short_description, full_description,
+      name_en, short_description_en, full_description_en, icon_url,
       category_id, business_type, business_classification, organization_type,
       special_need, accounting_method,
       platform_id, is_offline, is_online, system_requirements, status, featured, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
-    appId, name, slug, short_description, full_description || short_description, icon_url || null,
+    appId, name, slug, short_description, full_description || short_description,
+    name_en || null, short_description_en || null, full_description_en || null, icon_url || null,
     category_id, business_type || null, business_classification || null, organization_type || null,
     special_need || null, accounting_method || 'cash_basis',
     platform_id, is_offline ? 1 : 0, is_online ? 1 : 0, system_requirements || 'Android 7.0+ atau browser modern',
@@ -696,6 +701,9 @@ app.put('/apps/:id', requireAdmin, async (c) => {
     slug,
     short_description,
     full_description,
+    name_en,
+    short_description_en,
+    full_description_en,
     icon_url,
     category_id,
     business_type,
@@ -726,6 +734,9 @@ app.put('/apps/:id', requireAdmin, async (c) => {
       slug = COALESCE(?, slug),
       short_description = COALESCE(?, short_description),
       full_description = COALESCE(?, full_description),
+      name_en = COALESCE(?, name_en),
+      short_description_en = COALESCE(?, short_description_en),
+      full_description_en = COALESCE(?, full_description_en),
       icon_url = COALESCE(?, icon_url),
       category_id = COALESCE(?, category_id),
       business_type = ?,
@@ -747,6 +758,9 @@ app.put('/apps/:id', requireAdmin, async (c) => {
     slug ?? null,
     short_description ?? null,
     full_description ?? null,
+    name_en ?? null,
+    short_description_en ?? null,
+    full_description_en ?? null,
     icon_url ?? null,
     category_id ?? null,
     business_type || null,
