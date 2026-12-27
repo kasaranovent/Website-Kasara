@@ -1,5 +1,6 @@
 import React from 'react';
 import { Smartphone, Monitor, Globe, RefreshCw } from 'lucide-react';
+import { useLanguage, translatePlatformLabel } from '../lib/i18n';
 
 interface BadgeProps {
   label: string;
@@ -42,17 +43,20 @@ export const PlatformBadge: React.FC<{ platformSlug?: string; platformName?: str
   platformSlug,
   platformName,
 }) => {
+  const { lang } = useLanguage();
+  const label = translatePlatformLabel(platformSlug, platformName, lang);
+
   switch (platformSlug) {
     case 'android-offline':
-      return <Badge label={platformName || 'Android Offline'} variant="offline" icon={Smartphone} />;
+      return <Badge label={label} variant="offline" icon={Smartphone} />;
     case 'desktop-offline':
-      return <Badge label={platformName || 'Desktop Offline'} variant="secondary" icon={Monitor} />;
+      return <Badge label={label} variant="secondary" icon={Monitor} />;
     case 'website':
-      return <Badge label={platformName || 'Website (Cloud)'} variant="primary" icon={Globe} />;
+      return <Badge label={label} variant="primary" icon={Globe} />;
     case 'offline-online':
-      return <Badge label={platformName || 'Hybrid Sync'} variant="warning" icon={RefreshCw} />;
+      return <Badge label={label} variant="warning" icon={RefreshCw} />;
     default:
-      return <Badge label={platformName || 'Aplikasi'} variant="neutral" />;
+      return <Badge label={label} variant="neutral" />;
   }
 };
 

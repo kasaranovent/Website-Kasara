@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { api } from '../lib/api';
 import { SiteSettings } from '../types';
+import { useLanguage } from '../lib/i18n';
 
 const SOCIAL_LINKS = [
   {
@@ -54,6 +55,7 @@ const formatWaNumber = (raw: string): string => {
 };
 
 export const Contact: React.FC = () => {
+  const { isEn } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -76,17 +78,28 @@ export const Contact: React.FC = () => {
     setErrorMessage(null);
 
     if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      setErrorMessage('Mohon lengkapi seluruh kolom formulir.');
+      setErrorMessage(
+        isEn ? 'Please fill in all fields of the form.' : 'Mohon lengkapi seluruh kolom formulir.'
+      );
       return;
     }
 
     setLoading(true);
     try {
       const res = await api.sendContact(formData);
-      setSuccessMessage(res.message || 'Pesan Anda berhasil diterima dan disimpan di sistem database kami.');
+      setSuccessMessage(
+        isEn
+          ? 'Your message has been received and saved in our system.'
+          : res.message || 'Pesan Anda berhasil diterima dan disimpan di sistem database kami.'
+      );
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err: any) {
-      setErrorMessage(err.message || 'Terjadi gangguan saat mengirim pesan. Silakan coba lagi.');
+      setErrorMessage(
+        err.message ||
+          (isEn
+            ? 'An error occurred while sending your message. Please try again.'
+            : 'Terjadi gangguan saat mengirim pesan. Silakan coba lagi.')
+      );
     } finally {
       setLoading(false);
     }
@@ -102,10 +115,12 @@ export const Contact: React.FC = () => {
       {/* Header */}
       <div className="text-center space-y-3 max-w-2xl mx-auto">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Hubungi Kami
+          {isEn ? 'Contact Us' : 'Hubungi Kami'}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-          Memiliki pertanyaan, membutuhkan bantuan, atau ingin memberikan saran untuk Kasara? Kami siap mendengarkan dan membantu Anda.
+          {isEn
+            ? 'Have questions, need assistance, or want to share feedback for Kasara? We are ready to listen and help you.'
+            : 'Memiliki pertanyaan, membutuhkan bantuan, atau ingin memberikan saran untuk Kasara? Kami siap mendengarkan dan membantu Anda.'}
         </p>
       </div>
 
@@ -113,9 +128,13 @@ export const Contact: React.FC = () => {
         {/* Contact Info Sidebar */}
         <div className="md:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 rounded-3xl shadow-xl space-y-8">
           <div>
-            <h3 className="text-xl font-bold tracking-tight mb-2">Informasi Kontak Resmi</h3>
+            <h3 className="text-xl font-bold tracking-tight mb-2">
+              {isEn ? 'Official Contact Information' : 'Informasi Kontak Resmi'}
+            </h3>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Tim pengembang dan kurator aplikasi keuangan siap menjawab pertanyaan teknis maupun konsultasi alur pembukuan.
+              {isEn
+                ? 'Our development and curation team is ready to answer technical questions and bookkeeping consultations.'
+                : 'Tim pengembang dan kurator aplikasi keuangan siap menjawab pertanyaan teknis maupun konsultasi alur pembukuan.'}
             </p>
           </div>
 
@@ -126,7 +145,9 @@ export const Contact: React.FC = () => {
             >
               <Mail className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <span className="text-xs text-slate-400 block">Email Resmi (Gmail):</span>
+                <span className="text-xs text-slate-400 block">
+                  {isEn ? 'Official Email (Gmail):' : 'Email Resmi (Gmail):'}
+                </span>
                 <span className="font-semibold text-white group-hover:text-brand-300 group-hover:underline inline-flex items-center gap-1.5 break-all">
                   <span>{contactEmail}</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-70 shrink-0" />
@@ -142,7 +163,9 @@ export const Contact: React.FC = () => {
             >
               <Phone className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs text-slate-400 block">WhatsApp / Telepon:</span>
+                <span className="text-xs text-slate-400 block">
+                  {isEn ? 'WhatsApp / Phone:' : 'WhatsApp / Telepon:'}
+                </span>
                 <span className="font-semibold text-white group-hover:text-emerald-300 group-hover:underline inline-flex items-center gap-1.5">
                   <span>{contactPhone}</span>
                   <ExternalLink className="w-3.5 h-3.5 opacity-70 shrink-0" />
@@ -153,7 +176,7 @@ export const Contact: React.FC = () => {
             <div className="flex items-start gap-3 p-2 -m-2">
               <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <span className="text-xs text-slate-400 block">Lokasi:</span>
+                <span className="text-xs text-slate-400 block">{isEn ? 'Location:' : 'Lokasi:'}</span>
                 <span className="font-semibold">{contactAddress}</span>
               </div>
             </div>
@@ -162,7 +185,7 @@ export const Contact: React.FC = () => {
           {/* Media Sosial */}
           <div className="pt-5 border-t border-slate-700/80 space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-              Ikuti Media Sosial Kami
+              {isEn ? 'Follow Our Social Media' : 'Ikuti Media Sosial Kami'}
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               {SOCIAL_LINKS.map((social) => (
@@ -182,20 +205,24 @@ export const Contact: React.FC = () => {
 
           <div className="pt-4 border-t border-slate-700/80 text-xs text-slate-400 leading-relaxed">
             <p>
-              Setiap pesan yang Anda kirim akan diterima oleh tim Kasara dan ditindaklanjuti sesuai kebutuhan.
+              {isEn
+                ? 'Every message you send will be received by the Kasara team and followed up accordingly.'
+                : 'Setiap pesan yang Anda kirim akan diterima oleh tim Kasara dan ditindaklanjuti sesuai kebutuhan.'}
             </p>
           </div>
         </div>
 
         {/* Contact Form */}
         <div className="md:col-span-7 bg-white p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
-          <h3 className="text-xl font-bold text-slate-900">Kirim Pesan kepada Kami</h3>
+          <h3 className="text-xl font-bold text-slate-900">
+            {isEn ? 'Send Us a Message' : 'Kirim Pesan kepada Kami'}
+          </h3>
 
           {successMessage && (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
               <div>
-                <p className="font-bold">Pesan Terkirim!</p>
+                <p className="font-bold">{isEn ? 'Message Sent!' : 'Pesan Terkirim!'}</p>
                 <p className="text-xs mt-0.5">{successMessage}</p>
               </div>
             </div>
@@ -205,7 +232,7 @@ export const Contact: React.FC = () => {
             <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-3">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
               <div>
-                <p className="font-bold">Gagal Mengirim</p>
+                <p className="font-bold">{isEn ? 'Failed to Send' : 'Gagal Mengirim'}</p>
                 <p className="text-xs mt-0.5">{errorMessage}</p>
               </div>
             </div>
@@ -214,12 +241,12 @@ export const Contact: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Nama Lengkap
+                {isEn ? 'Full Name' : 'Nama Lengkap'}
               </label>
               <input
                 type="text"
                 required
-                placeholder="Contoh: Budi Santoso"
+                placeholder={isEn ? 'Example: John Doe' : 'Contoh: Budi Santoso'}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"
@@ -228,12 +255,12 @@ export const Contact: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Alamat Email
+                {isEn ? 'Email Address' : 'Alamat Email'}
               </label>
               <input
                 type="email"
                 required
-                placeholder="nama@email.com"
+                placeholder={isEn ? 'name@email.com' : 'nama@email.com'}
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"
@@ -242,12 +269,16 @@ export const Contact: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Subjek / Kebutuhan
+                {isEn ? 'Subject / Need' : 'Subjek / Kebutuhan'}
               </label>
               <input
                 type="text"
                 required
-                placeholder="Contoh: Konsultasi Aplikasi Toko Retail atau Yayasan"
+                placeholder={
+                  isEn
+                    ? 'Example: Retail Shop or Foundation App Consultation'
+                    : 'Contoh: Konsultasi Aplikasi Toko Retail atau Yayasan'
+                }
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"
@@ -256,12 +287,16 @@ export const Contact: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Isi Pesan
+                {isEn ? 'Message' : 'Isi Pesan'}
               </label>
               <textarea
                 required
                 rows={4}
-                placeholder="Jelaskan kebutuhan, masalah pembukuan, atau pertanyaan Anda secara rinci..."
+                placeholder={
+                  isEn
+                    ? 'Describe your needs, bookkeeping challenges, or questions in detail...'
+                    : 'Jelaskan kebutuhan, masalah pembukuan, atau pertanyaan Anda secara rinci...'
+                }
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm"
@@ -274,7 +309,11 @@ export const Contact: React.FC = () => {
               className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all active:scale-98 disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
-              <span>{loading ? 'Mengirim...' : 'Kirim Pesan'}</span>
+              <span>
+                {loading
+                  ? isEn ? 'Sending...' : 'Mengirim...'
+                  : isEn ? 'Send Message' : 'Kirim Pesan'}
+              </span>
             </button>
           </form>
         </div>

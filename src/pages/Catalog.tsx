@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Layers, RefreshCw, X } from 'lucide-react';
 import { Application } from '../types';
-import { USER_CATEGORIES } from '../lib/constants';
 import { api } from '../lib/api';
 import { AppCard } from '../components/AppCard';
+import { useLanguage, getUserCategories } from '../lib/i18n';
 
 interface CatalogProps {
   navigate: (path: string, param?: string) => void;
 }
 
 const CATALOG_PLATFORMS = [
-  { id: 'android-offline', label: 'Android' },
-  { id: 'desktop-offline', label: 'Windows / Desktop' },
-  { id: 'website', label: 'Website' },
+  { id: 'android-offline', labelId: 'Android', labelEn: 'Android' },
+  { id: 'desktop-offline', labelId: 'Windows / Desktop', labelEn: 'Windows / Desktop' },
+  { id: 'website', labelId: 'Website', labelEn: 'Website' },
 ] as const;
 
 export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
+  const { lang, isEn } = useLanguage();
+  const userCategories = getUserCategories(lang);
   const [apps, setApps] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,10 +75,12 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
       {/* Catalog Header */}
       <div className="pb-6 border-b border-slate-200">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Katalog Aplikasi Keuangan
+          {isEn ? 'Financial App Catalog' : 'Katalog Aplikasi Keuangan'}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base mt-1.5">
-          Jelajahi berbagai aplikasi keuangan untuk kebutuhan pribadi, usaha, maupun organisasi Anda.
+          {isEn
+            ? 'Explore financial applications tailored for personal, business, and organizational needs.'
+            : 'Jelajahi berbagai aplikasi keuangan untuk kebutuhan pribadi, usaha, maupun organisasi Anda.'}
         </p>
       </div>
 
@@ -87,7 +91,7 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
             <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Cari nama aplikasi atau kata kunci..."
+              placeholder={isEn ? 'Search app name or keyword...' : 'Cari nama aplikasi atau kata kunci...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm"
@@ -98,7 +102,7 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
             type="submit"
             className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors shadow-sm"
           >
-            Cari
+            {isEn ? 'Search' : 'Cari'}
           </button>
         </form>
 
@@ -115,8 +119,8 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:ring-brand-500 focus:border-brand-500"
             >
-              <option value="">Semua Kategori</option>
-              {USER_CATEGORIES.map((c) => (
+              <option value="">{isEn ? 'All Categories' : 'Semua Kategori'}</option>
+              {userCategories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>
@@ -128,14 +132,12 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
               onChange={(e) => setSelectedPlatform(e.target.value)}
               className="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:ring-brand-500 focus:border-brand-500"
             >
-              <option value="">Semua Platform</option>
-              {
-                CATALOG_PLATFORMS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))
-              }
+              <option value="">{isEn ? 'All Platforms' : 'Semua Platform'}</option>
+              {CATALOG_PLATFORMS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {isEn ? p.labelEn : p.labelId}
+                </option>
+              ))}
             </select>
 
             <select
@@ -143,7 +145,7 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
               onChange={(e) => setSelectedConnection(e.target.value)}
               className="text-xs font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 focus:ring-brand-500 focus:border-brand-500"
             >
-              <option value="">Online & Offline</option>
+              <option value="">{isEn ? 'Online & Offline' : 'Online & Offline'}</option>
               <option value="offline">Offline</option>
               <option value="online">Online</option>
             </select>
@@ -154,13 +156,14 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 font-medium ml-2"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Reset Filter</span>
+                <span>{isEn ? 'Reset Filters' : 'Reset Filter'}</span>
               </button>
             )}
           </div>
 
           <span className="text-xs text-slate-500">
-            Menampilkan <strong className="text-slate-800">{apps.length}</strong> aplikasi
+            {isEn ? 'Showing' : 'Menampilkan'} <strong className="text-slate-800">{apps.length}</strong>{' '}
+            {isEn ? 'applications' : 'aplikasi'}
           </span>
         </div>
       </div>
@@ -187,16 +190,20 @@ export const Catalog: React.FC<CatalogProps> = ({ navigate }) => {
           <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
             <Layers className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">Tidak ada aplikasi yang ditemukan</h3>
+          <h3 className="text-lg font-bold text-slate-900">
+            {isEn ? 'No applications found' : 'Tidak ada aplikasi yang ditemukan'}
+          </h3>
           <p className="text-sm text-slate-500">
-            Coba sesuaikan kata kunci pencarian atau ubah kriteria filter kategori dan platform.
+            {isEn
+              ? 'Try adjusting your search keywords or changing the category and platform filters.'
+              : 'Coba sesuaikan kata kunci pencarian atau ubah kriteria filter kategori dan platform.'}
           </p>
           <button
             onClick={clearFilters}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>Tampilkan Semua Aplikasi</span>
+            <span>{isEn ? 'Show All Applications' : 'Tampilkan Semua Aplikasi'}</span>
           </button>
         </div>
       )}

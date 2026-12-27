@@ -22,14 +22,15 @@ import {
   Application
 } from '../types';
 import {
-  USER_CATEGORIES,
-  BUSINESS_TYPES,
-  TRADE_CLASSIFICATIONS,
-  ORGANIZATION_TYPES,
-  SPECIAL_NEED_TYPES,
-  PLATFORMS,
-  ACCOUNTING_METHODS
-} from '../lib/constants';
+  useLanguage,
+  getUserCategories,
+  getBusinessTypes,
+  getTradeClassifications,
+  getOrganizationTypes,
+  getSpecialNeedTypes,
+  getPlatforms,
+  getAccountingMethods,
+} from '../lib/i18n';
 import { api } from '../lib/api';
 import { AppCard } from '../components/AppCard';
 
@@ -38,6 +39,14 @@ interface WizardProps {
 }
 
 export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
+  const { lang, isEn } = useLanguage();
+  const userCategories = getUserCategories(lang);
+  const businessTypes = getBusinessTypes(lang);
+  const tradeClassifications = getTradeClassifications(lang);
+  const organizationTypes = getOrganizationTypes(lang);
+  const specialNeedTypes = getSpecialNeedTypes(lang);
+  const platforms = getPlatforms(lang);
+  const accountingMethods = getAccountingMethods(lang);
   // Current step state
   // 1: Category
   // 2: Business Type (UMKM / Perusahaan)
@@ -216,50 +225,50 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
 
   // Helper Labels for Summary
   const getCategoryLabel = () => {
-    return USER_CATEGORIES.find(c => c.id === selectedCategory)?.title || '-';
+    return userCategories.find(c => c.id === selectedCategory)?.title || '-';
   };
 
   const getBusinessTypeLabel = () => {
-    return BUSINESS_TYPES.find(b => b.id === selectedBusinessType)?.title || '-';
+    return businessTypes.find(b => b.id === selectedBusinessType)?.title || '-';
   };
 
   const getClassificationLabel = () => {
-    return TRADE_CLASSIFICATIONS.find(t => t.id === selectedClassification)?.title || '-';
+    return tradeClassifications.find(t => t.id === selectedClassification)?.title || '-';
   };
 
   const getOrgTypeLabel = () => {
-    return ORGANIZATION_TYPES.find(o => o.id === selectedOrgType)?.title || '-';
+    return organizationTypes.find(o => o.id === selectedOrgType)?.title || '-';
   };
 
   const getSpecialNeedLabel = () => {
-    return SPECIAL_NEED_TYPES.find(s => s.id === selectedSpecialNeed)?.title || '-';
+    return specialNeedTypes.find(s => s.id === selectedSpecialNeed)?.title || '-';
   };
 
   const getPlatformLabel = () => {
-    return PLATFORMS.find(p => p.id === selectedPlatform)?.title || '-';
+    return platforms.find(p => p.id === selectedPlatform)?.title || '-';
   };
 
   const getAccountingMethodLabel = () => {
-    return ACCOUNTING_METHODS.find(m => m.id === selectedAccountingMethod)?.title || '-';
+    return accountingMethods.find(m => m.id === selectedAccountingMethod)?.title || '-';
   };
 
   // Visual Progress Indicator
   const renderProgressBar = () => {
     const steps = [
-      { id: 1, label: 'Kategori' },
+      { id: 1, label: isEn ? 'Category' : 'Kategori' },
       {
         id: 2,
         label:
           selectedCategory === 'yayasan'
-            ? 'Organisasi'
+            ? isEn ? 'Organization' : 'Organisasi'
             : selectedCategory === 'khusus'
-            ? 'Kebutuhan'
-            : 'Jenis Usaha',
+            ? isEn ? 'Need' : 'Kebutuhan'
+            : isEn ? 'Business' : 'Jenis Usaha',
       },
-      { id: 3, label: 'Cara Jualan' },
-      { id: 4, label: 'Pencatatan' },
-      { id: 5, label: 'Perangkat' },
-      { id: 6, label: 'Ringkasan' },
+      { id: 3, label: isEn ? 'Sales Model' : 'Cara Jualan' },
+      { id: 4, label: isEn ? 'Method' : 'Pencatatan' },
+      { id: 5, label: isEn ? 'Device' : 'Perangkat' },
+      { id: 6, label: isEn ? 'Summary' : 'Ringkasan' },
     ];
 
     let activeNumber = 1;
@@ -309,10 +318,14 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
       {/* Wizard Header */}
       <div className="text-center max-w-2xl mx-auto mb-8">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
-          Temukan Aplikasi Keuangan yang Sesuai untuk Anda
+          {isEn
+            ? 'Find the Right Financial App for You'
+            : 'Temukan Aplikasi Keuangan yang Sesuai untuk Anda'}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base mt-2">
-          Jawab beberapa pertanyaan sederhana untuk menemukan aplikasi yang paling sesuai dengan kebutuhan Anda.
+          {isEn
+            ? 'Answer a few simple questions to find the application that best fits your needs.'
+            : 'Jawab beberapa pertanyaan sederhana untuk menemukan aplikasi yang paling sesuai dengan kebutuhan Anda.'}
         </p>
       </div>
 
@@ -324,15 +337,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 1 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 1 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Untuk Siapa Aplikasi Ini?</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 1 of 6' : 'Tahap 1 dari 6'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'Who Is This App For?' : 'Untuk Siapa Aplikasi Ini?'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Pilih yang paling sesuai dengan kebutuhan Anda saat ini.
+                {isEn
+                  ? 'Select the option that best matches your current needs.'
+                  : 'Pilih yang paling sesuai dengan kebutuhan Anda saat ini.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-              {USER_CATEGORIES.map((cat) => {
+              {userCategories.map((cat) => {
                 const Icon = cat.icon;
                 return (
                   <button
@@ -353,7 +372,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
 
                     <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                      <span>Pilih Ini</span>
+                      <span>{isEn ? 'Choose This' : 'Pilih Ini'}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -367,15 +386,23 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 2 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 2 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Apa Jenis Usaha Anda?</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 2 of 6' : 'Tahap 2 dari 6'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'What Type of Business Do You Run?' : 'Apa Jenis Usaha Anda?'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Pilihan sebelumnya: <span className="font-semibold text-brand-600">{getCategoryLabel()}</span>. Seperti apa kegiatan usaha Anda sehari-hari?
+                {isEn ? 'Previous choice:' : 'Pilihan sebelumnya:'}{' '}
+                <span className="font-semibold text-brand-600">{getCategoryLabel()}</span>.{' '}
+                {isEn
+                  ? 'What are your daily business activities like?'
+                  : 'Seperti apa kegiatan usaha Anda sehari-hari?'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2">
-              {BUSINESS_TYPES.map((bt) => {
+              {businessTypes.map((bt) => {
                 const Icon = bt.icon;
                 return (
                   <button
@@ -396,7 +423,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
 
                     <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                      <span>Lanjutkan</span>
+                      <span>{isEn ? 'Continue' : 'Lanjutkan'}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -410,7 +437,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali ke Tahap 1</span>
+                <span>{isEn ? 'Back to Step 1' : 'Kembali ke Tahap 1'}</span>
               </button>
             </div>
           </div>
@@ -420,15 +447,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 3 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 3 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Bagaimana Cara Anda Berjualan?</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 3 of 6' : 'Tahap 3 dari 6'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'How Do You Sell Your Products?' : 'Bagaimana Cara Anda Berjualan?'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Pilih cara jualan yang paling mirip dengan kegiatan usaha Anda sehari-hari.
+                {isEn
+                  ? 'Select the sales flow that most closely matches your daily operations.'
+                  : 'Pilih cara jualan yang paling mirip dengan kegiatan usaha Anda sehari-hari.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-              {TRADE_CLASSIFICATIONS.map((tc) => (
+              {tradeClassifications.map((tc) => (
                 <button
                   key={tc.id}
                   onClick={() => handleSelectClassification(tc.id as BusinessClassification)}
@@ -445,7 +478,9 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                       {tc.description}
                     </p>
                     <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Contoh Usaha:</span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        {isEn ? 'Business Examples:' : 'Contoh Usaha:'}
+                      </span>
                       <ul className="text-xs text-slate-600 space-y-1">
                         {tc.examples.map((ex, i) => (
                           <li key={i} className="flex items-center gap-1.5">
@@ -458,7 +493,9 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                    <span>Pilih & Lanjut ke Cara Pencatatan</span>
+                    <span>
+                      {isEn ? 'Continue to Bookkeeping Method' : 'Pilih & Lanjut ke Cara Pencatatan'}
+                    </span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
@@ -471,7 +508,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali ke Tahap 2</span>
+                <span>{isEn ? 'Back to Step 2' : 'Kembali ke Tahap 2'}</span>
               </button>
             </div>
           </div>
@@ -481,15 +518,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 'org' && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Pilihan Organisasi</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Apa Jenis Organisasi Anda?</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Organization Type' : 'Pilihan Organisasi'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'What Type of Organization Are You?' : 'Apa Jenis Organisasi Anda?'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Pilih jenis organisasi Anda agar laporan keuangannya rapi dan mudah dipertanggungjawabkan.
+                {isEn
+                  ? 'Select your organization type so financial reports stay organized and accountable.'
+                  : 'Pilih jenis organisasi Anda agar laporan keuangannya rapi dan mudah dipertanggungjawabkan.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {ORGANIZATION_TYPES.map((org) => (
+              {organizationTypes.map((org) => (
                 <button
                   key={org.id}
                   onClick={() => handleSelectOrgType(org.id as OrganizationType)}
@@ -505,7 +548,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                    <span>Lanjut ke Cara Pencatatan</span>
+                    <span>{isEn ? 'Continue to Bookkeeping Method' : 'Lanjut ke Cara Pencatatan'}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
@@ -518,7 +561,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali ke Tahap 1</span>
+                <span>{isEn ? 'Back to Step 1' : 'Kembali ke Tahap 1'}</span>
               </button>
             </div>
           </div>
@@ -528,15 +571,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 'special' && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">Kebutuhan Khusus</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Kebutuhan Apa yang Anda Cari?</h2>
+              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">
+                {isEn ? 'Special Needs' : 'Kebutuhan Khusus'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'What Specific Need Are You Looking For?' : 'Kebutuhan Apa yang Anda Cari?'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Pilih jenis pencatatan khusus yang paling cocok dengan kegiatan Anda.
+                {isEn
+                  ? 'Select the specialized bookkeeping workflow that best matches your activity.'
+                  : 'Pilih jenis pencatatan khusus yang paling cocok dengan kegiatan Anda.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {SPECIAL_NEED_TYPES.map((item) => (
+              {specialNeedTypes.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => handleSelectSpecialNeed(item.id as SpecialNeedType)}
@@ -552,7 +601,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   </div>
 
                   <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-purple-700">
-                    <span>Lanjut ke Cara Pencatatan</span>
+                    <span>{isEn ? 'Continue to Bookkeeping Method' : 'Lanjut ke Cara Pencatatan'}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </button>
@@ -565,7 +614,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors w-fit"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali ke Tahap 1</span>
+                <span>{isEn ? 'Back to Step 1' : 'Kembali ke Tahap 1'}</span>
               </button>
 
               <button
@@ -573,7 +622,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors w-fit"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Punya Kebutuhan Lain? Hubungi Kami</span>
+                <span>{isEn ? 'Have Another Need? Contact Us' : 'Punya Kebutuhan Lain? Hubungi Kami'}</span>
               </button>
             </div>
           </div>
@@ -583,17 +632,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 4 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 4 dari 6</span>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 4 of 6' : 'Tahap 4 dari 6'}
+              </span>
               <h2 className="text-2xl font-extrabold text-slate-900 mt-1 tracking-tight">
-                Pilih Cara Pencatatan Keuangan
+                {isEn ? 'Choose Your Bookkeeping Method' : 'Pilih Cara Pencatatan Keuangan'}
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Pilih metode yang sesuai dengan pemahaman dan kebutuhan Anda.
+                {isEn
+                  ? 'Select the method that matches your understanding and needs.'
+                  : 'Pilih metode yang sesuai dengan pemahaman dan kebutuhan Anda.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-              {ACCOUNTING_METHODS.map((method) => {
+              {accountingMethods.map((method) => {
                 const isCash = method.id === 'cash_basis';
                 const Icon = isCash ? Wallet : BookOpen;
                 return (
@@ -640,7 +693,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                       {/* Suitable For */}
                       <div className="space-y-2 pt-4 border-t border-slate-100">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                          Cocok Untuk:
+                          {isEn ? 'Best For:' : 'Cocok Untuk:'}
                         </span>
                         <ul className="text-xs sm:text-sm text-slate-600 space-y-1.5">
                           {method.examples.map((ex, i) => (
@@ -654,7 +707,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
 
                     <div className="mt-6 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-600">
-                      <span>Lanjut ke Pilihan Perangkat</span>
+                      <span>{isEn ? 'Continue to Device Selection' : 'Lanjut ke Pilihan Perangkat'}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -669,7 +722,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali</span>
+                <span>{isEn ? 'Back' : 'Kembali'}</span>
               </button>
             </div>
           </div>
@@ -679,15 +732,21 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 5 && (
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 5 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Pilih Perangkat yang Dipakai</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 5 of 6' : 'Tahap 5 dari 6'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'Choose Your Device' : 'Pilih Perangkat yang Dipakai'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Di mana Anda ingin memakai aplikasi keuangan ini sehari-hari?
+                {isEn
+                  ? 'Where do you plan to use this financial app day-to-day?'
+                  : 'Di mana Anda ingin memakai aplikasi keuangan ini sehari-hari?'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
-              {PLATFORMS.map((plt) => {
+              {platforms.map((plt) => {
                 const Icon = plt.icon;
                 return (
                   <button
@@ -708,7 +767,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
 
                     <div className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                      <span>Pilih & Lihat Ringkasan</span>
+                      <span>{isEn ? 'Select & View Summary' : 'Pilih & Lihat Ringkasan'}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
@@ -722,7 +781,7 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Kembali</span>
+                <span>{isEn ? 'Back' : 'Kembali'}</span>
               </button>
             </div>
           </div>
@@ -732,57 +791,71 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
         {currentStep === 6 && (
           <div className="space-y-8">
             <div className="border-b border-slate-100 pb-4">
-              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">Tahap 6 dari 6</span>
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">Ringkasan Pilihan Anda</h2>
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                {isEn ? 'Step 6 of 6' : 'Tahap 6 dari 6'}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {isEn ? 'Your Selection Summary' : 'Ringkasan Pilihan Anda'}
+              </h2>
               <p className="text-sm text-slate-600">
-                Cek kembali pilihan Anda di bawah ini, lalu klik cari untuk melihat aplikasi yang cocok.
+                {isEn
+                  ? 'Review your choices below, then click search to see matching applications.'
+                  : 'Cek kembali pilihan Anda di bawah ini, lalu klik cari untuk melihat aplikasi yang cocok.'}
               </p>
             </div>
 
             {/* Summary Card */}
             <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Pilihan Kebutuhan Anda:</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+                {isEn ? 'Your Selected Needs:' : 'Pilihan Kebutuhan Anda:'}
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                  <span className="text-xs text-slate-500 block">Kategori:</span>
+                  <span className="text-xs text-slate-500 block">{isEn ? 'Category:' : 'Kategori:'}</span>
                   <span className="font-bold text-slate-800 text-base">{getCategoryLabel()}</span>
                 </div>
 
                 {selectedBusinessType && (
                   <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs text-slate-500 block">Jenis Usaha:</span>
+                    <span className="text-xs text-slate-500 block">{isEn ? 'Business Type:' : 'Jenis Usaha:'}</span>
                     <span className="font-bold text-slate-800 text-base">{getBusinessTypeLabel()}</span>
                   </div>
                 )}
 
                 {selectedClassification && (
                   <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs text-slate-500 block">Cara Berjualan:</span>
+                    <span className="text-xs text-slate-500 block">{isEn ? 'Sales Model:' : 'Cara Berjualan:'}</span>
                     <span className="font-bold text-slate-800 text-base">{getClassificationLabel()}</span>
                   </div>
                 )}
 
                 {selectedOrgType && (
                   <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs text-slate-500 block">Jenis Organisasi:</span>
+                    <span className="text-xs text-slate-500 block">
+                      {isEn ? 'Organization Type:' : 'Jenis Organisasi:'}
+                    </span>
                     <span className="font-bold text-slate-800 text-base">{getOrgTypeLabel()}</span>
                   </div>
                 )}
 
                 {selectedSpecialNeed && (
                   <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                    <span className="text-xs text-slate-500 block">Kebutuhan Khusus:</span>
+                    <span className="text-xs text-slate-500 block">
+                      {isEn ? 'Special Need:' : 'Kebutuhan Khusus:'}
+                    </span>
                     <span className="font-bold text-slate-800 text-base">{getSpecialNeedLabel()}</span>
                   </div>
                 )}
 
                 <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                  <span className="text-xs text-slate-500 block">Cara Pencatatan:</span>
+                  <span className="text-xs text-slate-500 block">
+                    {isEn ? 'Bookkeeping Method:' : 'Cara Pencatatan:'}
+                  </span>
                   <span className="font-bold text-slate-800 text-base">{getAccountingMethodLabel()}</span>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-slate-200/80">
-                  <span className="text-xs text-slate-500 block">Perangkat:</span>
+                  <span className="text-xs text-slate-500 block">{isEn ? 'Device:' : 'Perangkat:'}</span>
                   <span className="font-bold text-slate-800 text-base">{getPlatformLabel()}</span>
                 </div>
               </div>
@@ -794,14 +867,14 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 border border-slate-300 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Ubah Pilihan</span>
+                  <span>{isEn ? 'Change Selection' : 'Ubah Pilihan'}</span>
                 </button>
 
                 <div className="flex gap-2 w-full sm:w-auto">
                   <button
                     onClick={handleReset}
                     className="inline-flex items-center justify-center p-2.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
-                    title="Ulangi dari Awal"
+                    title={isEn ? 'Start Over' : 'Ulangi dari Awal'}
                   >
                     <RotateCcw className="w-4 h-4" />
                   </button>
@@ -812,7 +885,11 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-all active:scale-95 disabled:opacity-50"
                   >
                     <Search className="w-4 h-4" />
-                    <span>{isSearching ? 'Mencari...' : 'Cari Aplikasi yang Sesuai'}</span>
+                    <span>
+                      {isSearching
+                        ? isEn ? 'Searching...' : 'Mencari...'
+                        : isEn ? 'Find Matching Apps' : 'Cari Aplikasi yang Sesuai'}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -823,7 +900,9 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
               <div className="pt-6 border-t border-slate-200 space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-bold text-slate-900">
-                    Hasil Rekomendasi Aplikasi ({matchedApps.length})
+                    {isEn
+                      ? `Recommended Applications (${matchedApps.length})`
+                      : `Hasil Rekomendasi Aplikasi (${matchedApps.length})`}
                   </h3>
                 </div>
 
@@ -845,10 +924,12 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                     </div>
                     <div className="max-w-md mx-auto space-y-2">
                       <h4 className="text-lg font-bold text-slate-900">
-                        Belum Ada Aplikasi yang Cocok
+                        {isEn ? 'No Matching Applications Yet' : 'Belum Ada Aplikasi yang Cocok'}
                       </h4>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        Saat ini kami belum punya aplikasi yang pas dengan semua pilihan Anda. Silakan hubungi kami agar kami bisa bantu carikan atau buatkan yang sesuai kebutuhan Anda.
+                        {isEn
+                          ? 'We do not currently have an app matching all your selections. Feel free to contact us so we can help find or build one for your needs.'
+                          : 'Saat ini kami belum punya aplikasi yang pas dengan semua pilihan Anda. Silakan hubungi kami agar kami bisa bantu carikan atau buatkan yang sesuai kebutuhan Anda.'}
                       </p>
                     </div>
                     <div className="pt-2">
@@ -857,7 +938,9 @@ export const Wizard: React.FC<WizardProps> = ({ navigate }) => {
                         className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-colors"
                       >
                         <PhoneCall className="w-4 h-4" />
-                        <span>Hubungi Kami untuk Kebutuhan Khusus</span>
+                        <span>
+                          {isEn ? 'Contact Us for Custom Needs' : 'Hubungi Kami untuk Kebutuhan Khusus'}
+                        </span>
                       </button>
                     </div>
                   </div>

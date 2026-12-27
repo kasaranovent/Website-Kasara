@@ -31,6 +31,7 @@ import {
 import { Application, ApplicationVersion } from '../types';
 import { api, getLastDownloaderProfile } from '../lib/api';
 import { PlatformBadge } from '../components/Badge';
+import { useLanguage, translateCategoryLabel } from '../lib/i18n';
 
 interface AppDetailProps {
   slug: string;
@@ -38,6 +39,7 @@ interface AppDetailProps {
 }
 
 export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
+  const { lang, isEn } = useLanguage();
   const [app, setApp] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedHash, setCopiedHash] = useState(false);
@@ -136,16 +138,26 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
     const email = dlEmail.trim();
 
     if (!name || !whatsapp || !city || !email) {
-      setDlError('Mohon lengkapi nama, nomor WhatsApp, kota, dan Gmail Anda.');
+      setDlError(
+        isEn
+          ? 'Please fill in your name, WhatsApp number, city, and Gmail.'
+          : 'Mohon lengkapi nama, nomor WhatsApp, kota, dan Gmail Anda.'
+      );
       return;
     }
     if (whatsapp.replace(/\D/g, '').length < 9) {
-      setDlError('Format nomor WhatsApp tidak valid (minimal 9 digit).');
+      setDlError(
+        isEn
+          ? 'Invalid WhatsApp number format (minimum 9 digits).'
+          : 'Format nomor WhatsApp tidak valid (minimal 9 digit).'
+      );
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setDlError('Format alamat Gmail / email tidak valid.');
+      setDlError(
+        isEn ? 'Invalid Gmail / email address format.' : 'Format alamat Gmail / email tidak valid.'
+      );
       return;
     }
 
@@ -165,7 +177,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
       setPendingVersion(null);
       triggerActualDownload(targetVersion);
     } catch (err: any) {
-      setDlError(err.message || 'Gagal menyimpan data. Silakan coba lagi.');
+      setDlError(
+        err.message || (isEn ? 'Failed to save data. Please try again.' : 'Gagal menyimpan data. Silakan coba lagi.')
+      );
     } finally {
       setDlSubmitting(false);
     }
@@ -175,7 +189,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
     return (
       <div className="py-20 max-w-5xl mx-auto px-4 text-center">
         <div className="w-12 h-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-slate-500 text-sm">Memuat informasi aplikasi...</p>
+        <p className="text-slate-500 text-sm">
+          {isEn ? 'Loading application details...' : 'Memuat informasi aplikasi...'}
+        </p>
       </div>
     );
   }
@@ -183,16 +199,20 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
   if (!app) {
     return (
       <div className="py-20 max-w-lg mx-auto px-4 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900">Aplikasi Tidak Ditemukan</h2>
+        <h2 className="text-2xl font-bold text-slate-900">
+          {isEn ? 'Application Not Found' : 'Aplikasi Tidak Ditemukan'}
+        </h2>
         <p className="text-slate-500 text-sm">
-          Aplikasi dengan pengenal "{slug}" tidak ditemukan atau belum dipublikasikan oleh pengelola.
+          {isEn
+            ? `Application "${slug}" was not found or has not been published yet.`
+            : `Aplikasi dengan pengenal "${slug}" tidak ditemukan atau belum dipublikasikan oleh pengelola.`}
         </p>
         <button
           onClick={() => navigate('/katalog')}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Katalog</span>
+          <span>{isEn ? 'Back to Catalog' : 'Kembali ke Katalog'}</span>
         </button>
       </div>
     );
@@ -244,7 +264,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Katalog Aplikasi</span>
+          <span>{isEn ? 'Back to App Catalog' : 'Kembali ke Katalog Aplikasi'}</span>
         </button>
       </div>
 
@@ -260,12 +280,12 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                 {app.is_offline ? (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
                     <WifiOff className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Mandiri Offline</span>
+                    <span>{isEn ? 'Standalone Offline' : 'Mandiri Offline'}</span>
                   </span>
                 ) : null}
                 {app.category_name && (
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">
-                    {app.category_name}
+                    {translateCategoryLabel(app.category_slug, app.category_name, lang)}
                   </span>
                 )}
               </div>
@@ -284,7 +304,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           <div className="bg-slate-50/90 p-5 rounded-2xl border border-slate-200/80 lg:w-72 shrink-0 flex flex-col justify-between space-y-4">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 block">
-                RILIS UTAMA
+                {isEn ? 'MAIN RELEASE' : 'RILIS UTAMA'}
               </span>
               {latest ? (
                 <div>
@@ -295,7 +315,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                   </div>
                 </div>
               ) : (
-                <div className="text-sm font-semibold text-slate-400 italic">Siap Rilis</div>
+                <div className="text-sm font-semibold text-slate-400 italic">
+                  {isEn ? 'Ready for Release' : 'Siap Rilis'}
+                </div>
               )}
             </div>
 
@@ -308,18 +330,22 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                 {isWeb ? (
                   <>
                     <ExternalLink className="w-4 h-4" />
-                    <span>Buka Web Aplikasi</span>
+                    <span>{isEn ? 'Open Web App' : 'Buka Web Aplikasi'}</span>
                   </>
                 ) : (
                   <>
                     <Download className="w-4 h-4" />
-                    <span>{downloading ? 'Mengunduh...' : 'Unduh Aplikasi (.APK)'}</span>
+                    <span>
+                      {downloading
+                        ? isEn ? 'Downloading...' : 'Mengunduh...'
+                        : isEn ? 'Download App (.APK)' : 'Unduh Aplikasi (.APK)'}
+                    </span>
                   </>
                 )}
               </button>
             ) : (
               <div className="text-xs text-center py-2 px-3 bg-slate-200/70 rounded-lg text-slate-600 font-medium">
-                Belum ada berkas versi yang diunggah
+                {isEn ? 'No release file uploaded yet' : 'Belum ada berkas versi yang diunggah'}
               </div>
             )}
           </div>
@@ -330,9 +356,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           <div className="flex items-start gap-3">
             <Cpu className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs text-slate-500 font-medium block">Persyaratan Sistem</span>
+              <span className="text-xs text-slate-500 font-medium block">
+                {isEn ? 'System Requirements' : 'Persyaratan Sistem'}
+              </span>
               <span className="font-semibold text-slate-800 text-xs sm:text-sm">
-                {app.system_requirements || 'Android 7.0 ke atas'}
+                {app.system_requirements || (isEn ? 'Android 7.0 or above' : 'Android 7.0 ke atas')}
               </span>
             </div>
           </div>
@@ -340,9 +368,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           <div className="flex items-start gap-3">
             <Calendar className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs text-slate-500 font-medium block">Pembaruan Terakhir:</span>
+              <span className="text-xs text-slate-500 font-medium block">
+                {isEn ? 'Last Updated:' : 'Pembaruan Terakhir:'}
+              </span>
               <span className="font-semibold text-slate-800 text-xs sm:text-sm">
-                {new Date(app.updated_at || app.created_at).toLocaleDateString('id-ID', {
+                {new Date(app.updated_at || app.created_at).toLocaleDateString(isEn ? 'en-US' : 'id-ID', {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
@@ -354,9 +384,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           <div className="flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs text-slate-500 font-medium block">Verifikasi Integritas</span>
+              <span className="text-xs text-slate-500 font-medium block">
+                {isEn ? 'Integrity Verification' : 'Verifikasi Integritas'}
+              </span>
               <span className="font-semibold text-slate-800 text-xs sm:text-sm">
-                {latest ? 'SHA-256' : 'Belum Ada Berkas'}
+                {latest ? 'SHA-256' : isEn ? 'No File Yet' : 'Belum Ada Berkas'}
               </span>
             </div>
           </div>
@@ -372,10 +404,12 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-                Verifikasi Keaslian File
+                {isEn ? 'File Authenticity Verification' : 'Verifikasi Keaslian File'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Kode SHA-256 untuk memastikan file yang diunduh sesuai dengan versi resmi.
+                {isEn
+                  ? 'SHA-256 checksum to verify that your downloaded file matches the official release.'
+                  : 'Kode SHA-256 untuk memastikan file yang diunduh sesuai dengan versi resmi.'}
               </p>
             </div>
           </div>
@@ -388,17 +422,17 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
               type="button"
               onClick={() => copyChecksum(latest.sha256_hash)}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-2xs transition-colors shrink-0"
-              title="Salin Hash"
+              title={isEn ? 'Copy Hash' : 'Salin Hash'}
             >
               {copiedHash ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Tersalin</span>
+                  <span className="text-emerald-700">{isEn ? 'Copied' : 'Tersalin'}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Salin</span>
+                  <span>{isEn ? 'Copy' : 'Salin'}</span>
                 </>
               )}
             </button>
@@ -415,7 +449,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
-                Deskripsi & Lingkup Aplikasi
+                {isEn ? 'Description & App Scope' : 'Deskripsi & Lingkup Aplikasi'}
               </h2>
               {!showFullDesc && (
                 <p className="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
@@ -430,7 +464,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
             onClick={() => setShowFullDesc((prev) => !prev)}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-600 hover:text-brand-700 shrink-0 transition-colors"
           >
-            <span>{showFullDesc ? 'Tutup' : 'Selengkapnya'}</span>
+            <span>
+              {showFullDesc
+                ? isEn ? 'Close' : 'Tutup'
+                : isEn ? 'Read More' : 'Selengkapnya'}
+            </span>
             <ArrowRight className={`w-4 h-4 transition-transform ${showFullDesc ? 'rotate-90' : ''}`} />
           </button>
         </div>
@@ -445,7 +483,9 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-slate-500" />
-                  <h3 className="font-bold text-slate-900 text-sm">Riwayat Versi</h3>
+                  <h3 className="font-bold text-slate-900 text-sm">
+                    {isEn ? 'Version History' : 'Riwayat Versi'}
+                  </h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {app.versions.map((ver) => (
@@ -454,18 +494,20 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                       className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-1.5 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-800">Versi {ver.version_number}</span>
+                        <span className="font-bold text-slate-800">
+                          {isEn ? 'Version' : 'Versi'} {ver.version_number}
+                        </span>
                         {ver.is_latest ? (
                           <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-                            Terbaru
+                            {isEn ? 'Latest' : 'Terbaru'}
                           </span>
                         ) : null}
                       </div>
                       <p className="text-slate-600 text-[11px] leading-relaxed">
-                        {ver.release_notes || 'Pembaruan rilis.'}
+                        {ver.release_notes || (isEn ? 'Release update.' : 'Pembaruan rilis.')}
                       </p>
                       <div className="text-[10px] text-slate-400 flex items-center justify-between pt-1">
-                        <span>{new Date(ver.created_at).toLocaleDateString('id-ID')}</span>
+                        <span>{new Date(ver.created_at).toLocaleDateString(isEn ? 'en-US' : 'id-ID')}</span>
                         <span>{formatFileSize(ver.file_size)}</span>
                       </div>
                     </div>
@@ -483,13 +525,13 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
               <h3 className="text-lg font-extrabold text-slate-900">
-                Unduh Aplikasi
+                {isEn ? 'Download Application' : 'Unduh Aplikasi'}
               </h3>
               <button
                 type="button"
                 onClick={() => setPendingVersion(null)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70"
-                aria-label="Tutup"
+                aria-label={isEn ? 'Close' : 'Tutup'}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -505,14 +547,14 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Nama <span className="text-red-500">*</span>
+                  {isEn ? 'Name' : 'Nama'} <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    placeholder="Contoh: Budi Santoso"
+                    placeholder={isEn ? 'Example: John Doe' : 'Contoh: Budi Santoso'}
                     value={dlName}
                     onChange={(e) => setDlName(e.target.value)}
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
@@ -522,7 +564,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Nomor WhatsApp <span className="text-red-500">*</span>
+                  {isEn ? 'WhatsApp Number' : 'Nomor WhatsApp'} <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -539,14 +581,14 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Kota <span className="text-red-500">*</span>
+                  {isEn ? 'City' : 'Kota'} <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    placeholder="Contoh: Makassar"
+                    placeholder={isEn ? 'Example: Jakarta' : 'Contoh: Makassar'}
                     value={dlCity}
                     onChange={(e) => setDlCity(e.target.value)}
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
@@ -563,7 +605,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                   <input
                     type="email"
                     required
-                    placeholder="nama@gmail.com"
+                    placeholder={isEn ? 'name@gmail.com' : 'nama@gmail.com'}
                     value={dlEmail}
                     onChange={(e) => setDlEmail(e.target.value)}
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500"
@@ -577,7 +619,7 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                   onClick={() => setPendingVersion(null)}
                   className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200"
                 >
-                  Batal
+                  {isEn ? 'Cancel' : 'Batal'}
                 </button>
                 <button
                   type="submit"
@@ -585,7 +627,11 @@ export const AppDetail: React.FC<AppDetailProps> = ({ slug, navigate }) => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/25 disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{dlSubmitting ? 'Memproses...' : 'Unduh APK'}</span>
+                  <span>
+                    {dlSubmitting
+                      ? isEn ? 'Processing...' : 'Memproses...'
+                      : isEn ? 'Download APK' : 'Unduh APK'}
+                  </span>
                 </button>
               </div>
             </form>

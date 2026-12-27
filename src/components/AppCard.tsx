@@ -2,6 +2,12 @@ import React from 'react';
 import { ArrowRight, HardDrive, WifiOff } from 'lucide-react';
 import { Application } from '../types';
 import { PlatformBadge } from './Badge';
+import {
+  useLanguage,
+  translateCategoryLabel,
+  translateBusinessTypeLabel,
+  translateOrgTypeLabel,
+} from '../lib/i18n';
 
 interface AppCardProps {
   app: Application;
@@ -9,6 +15,7 @@ interface AppCardProps {
 }
 
 export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
+  const { lang, isEn } = useLanguage();
   const latest = app.latest_version;
   const isWeb = app.platform_slug === 'website';
 
@@ -35,7 +42,7 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
 
           {app.featured ? (
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-              Unggulan
+              {isEn ? 'Featured' : 'Unggulan'}
             </span>
           ) : null}
         </div>
@@ -67,22 +74,24 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
         <div className="flex flex-wrap gap-1.5 mb-4 text-xs">
           {app.category_name && (
             <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
-              {app.category_name}
+              {translateCategoryLabel(app.category_slug, app.category_name, lang)}
             </span>
           )}
           {app.business_type && (
             <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium capitalize">
-              {app.business_type}
+              {translateBusinessTypeLabel(app.business_type, lang)}
             </span>
           )}
           {app.business_classification && (
             <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">
-              {app.business_classification === 'dagang_murni' ? 'Dagang Murni' : 'Semi-Manufaktur'}
+              {app.business_classification === 'dagang_murni'
+                ? isEn ? 'Pure Retail' : 'Dagang Murni'
+                : isEn ? 'Semi-Manufacturing' : 'Semi-Manufaktur'}
             </span>
           )}
           {app.organization_type && (
             <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium capitalize">
-              {app.organization_type}
+              {translateOrgTypeLabel(app.organization_type, lang)}
             </span>
           )}
         </div>
@@ -102,7 +111,7 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
               )}
             </>
           ) : (
-            <span className="italic text-slate-400">Siap rilis</span>
+            <span className="italic text-slate-400">{isEn ? 'Coming soon' : 'Siap rilis'}</span>
           )}
         </div>
 
@@ -110,7 +119,11 @@ export const AppCard: React.FC<AppCardProps> = ({ app, onSelect }) => {
           onClick={() => onSelect(app)}
           className="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700 transition-colors group-hover:translate-x-0.5"
         >
-          <span>{isWeb ? 'Buka Aplikasi' : 'Detail & Unduh'}</span>
+          <span>
+            {isWeb
+              ? isEn ? 'Open App' : 'Buka Aplikasi'
+              : isEn ? 'Details & Download' : 'Detail & Unduh'}
+          </span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

@@ -18,6 +18,7 @@ import { AdminMessages } from './pages/Admin/AdminMessages';
 import { AdminDownloaders } from './pages/Admin/AdminDownloaders';
 import { AdminSettings } from './pages/Admin/AdminSettings';
 import { getStoredToken } from './lib/api';
+import { LanguageProvider } from './lib/i18n';
 
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -87,33 +88,35 @@ export const App: React.FC = () => {
 
   // Public Facing Website Layout
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 text-slate-800">
-      <Navbar currentPath={currentPath} navigate={navigate} />
+    <LanguageProvider>
+      <div className="flex flex-col min-h-screen bg-slate-50 text-slate-800">
+        <Navbar currentPath={currentPath} navigate={navigate} />
 
-      <main className="flex-1">
-        {currentPath === '/' && <Home navigate={navigate} />}
-        {currentPath === '/tentang' && <About navigate={navigate} />}
-        {currentPath === '/wizard' && <Wizard navigate={navigate} />}
-        {currentPath === '/katalog' && (
-          paramSlug ? (
-            <AppDetail slug={paramSlug} navigate={navigate} />
-          ) : (
-            <Catalog navigate={navigate} />
-          )
-        )}
-        {currentPath === '/kontak' && <Contact />}
-        {/* Fallback to Home if unknown */}
-        {currentPath !== '/' &&
-          currentPath !== '/tentang' &&
-          currentPath !== '/wizard' &&
-          currentPath !== '/katalog' &&
-          currentPath !== '/kontak' && (
-            <Home navigate={navigate} />
+        <main className="flex-1">
+          {currentPath === '/' && <Home navigate={navigate} />}
+          {currentPath === '/tentang' && <About navigate={navigate} />}
+          {currentPath === '/wizard' && <Wizard navigate={navigate} />}
+          {currentPath === '/katalog' && (
+            paramSlug ? (
+              <AppDetail slug={paramSlug} navigate={navigate} />
+            ) : (
+              <Catalog navigate={navigate} />
+            )
           )}
-      </main>
+          {currentPath === '/kontak' && <Contact />}
+          {/* Fallback to Home if unknown */}
+          {currentPath !== '/' &&
+            currentPath !== '/tentang' &&
+            currentPath !== '/wizard' &&
+            currentPath !== '/katalog' &&
+            currentPath !== '/kontak' && (
+              <Home navigate={navigate} />
+            )}
+        </main>
 
-      <Footer navigate={navigate} />
-    </div>
+        <Footer navigate={navigate} />
+      </div>
+    </LanguageProvider>
   );
 };
 export default App;

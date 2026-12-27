@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, X, ArrowRight, Layers, Home, Info, Wrench, PhoneCall } from 'lucide-react';
+import { Menu, X, ArrowRight, Layers, Home, Info, Wrench, PhoneCall, Globe } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface NavbarProps {
   currentPath: string;
@@ -8,13 +9,14 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { lang, setLang, isEn } = useLanguage();
 
   const navLinks = [
-    { label: 'Beranda', path: '/', icon: Home },
-    { label: 'Tentang Kami', path: '/tentang', icon: Info },
-    { label: 'Pilih Aplikasi Keuangan', path: '/wizard', icon: Wrench, highlight: true },
-    { label: 'Katalog Aplikasi', path: '/katalog', icon: Layers },
-    { label: 'Hubungi Kami', path: '/kontak', icon: PhoneCall },
+    { label: isEn ? 'Home' : 'Beranda', path: '/', icon: Home },
+    { label: isEn ? 'About Us' : 'Tentang Kami', path: '/tentang', icon: Info },
+    { label: isEn ? 'Find Finance App' : 'Pilih Aplikasi Keuangan', path: '/wizard', icon: Wrench, highlight: true },
+    { label: isEn ? 'App Catalog' : 'Katalog Aplikasi', path: '/katalog', icon: Layers },
+    { label: isEn ? 'Contact Us' : 'Hubungi Kami', path: '/kontak', icon: PhoneCall },
   ];
 
   const handleNav = (path: string) => {
@@ -71,15 +73,70 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
                 </button>
               );
             })}
+
+            {/* Language Switcher (ID / EN) */}
+            <div
+              className="ml-2 inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1" />
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  lang === 'id'
+                    ? 'bg-white text-brand-700 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors ${
+                  lang === 'en'
+                    ? 'bg-white text-brand-700 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                EN
+              </button>
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 lg:hidden">
+            <div
+              className="inline-flex items-center rounded-lg bg-slate-100 p-0.5 border border-slate-200/80"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                  lang === 'id' ? 'bg-white text-brand-700 shadow-2xs' : 'text-slate-500'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                  lang === 'en' ? 'bg-white text-brand-700 shadow-2xs' : 'text-slate-500'
+                }`}
+              >
+                EN
+              </button>
+            </div>
             <button
               onClick={() => handleNav('/wizard')}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm"
             >
-              Pilih Aplikasi
+              {isEn ? 'Find App' : 'Pilih Aplikasi'}
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
